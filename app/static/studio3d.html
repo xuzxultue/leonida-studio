@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="theme-color" content="#0b0c10"><link rel="icon" href="/icon.png"><title>Leonida Studio · 3D</title>
+<script src="/native.js"></script>
+<script>function thumbRetry(i){const n=+(i.dataset.n||0);if(n>=30){i.style.visibility="hidden";return}i.dataset.n=n+1;setTimeout(()=>{if(i.isConnected)i.src=i.src.split("?")[0]+"?r="+(n+1)},2500+Math.random()*1500)}</script>
+<script type="importmap">{"imports":{"three":"/vendor/three/three.module.js","three/addons/":"/vendor/three/addons/"}}</script>
+<style>
+:root{--bg:#121218;--panel:#1b1b23;--line:#2c2c38;--txt:#ececf1;--dim:#9a9aab;--acc:#ff3d8b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:13px/1.4 system-ui,Segoe UI,sans-serif;height:100vh;display:grid;grid-template-columns:300px 1fr 320px;grid-template-rows:48px 1fr;overflow:hidden}
+header{grid-column:1/4;display:flex;align-items:center;gap:14px;padding:0 16px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,#1d1424,#121a24)}
+header h1{font-size:16px;margin:0}header h1 b{color:var(--acc)}header a{color:var(--dim)}
+aside{background:var(--panel);overflow:auto;padding:10px;border-right:1px solid var(--line)}
+input[type=text],select{background:#23232d;color:var(--txt);border:1px solid #3a3a48;border-radius:7px;padding:6px 8px;width:100%;font:inherit}
+button{background:#2a2a36;color:var(--txt);border:1px solid #3a3a48;border-radius:7px;padding:6px 10px;cursor:pointer;font:inherit}button.on,button.primary{background:var(--acc);border-color:var(--acc)}
+.cat{margin:10px 0 4px;color:var(--dim);font-size:11px;text-transform:uppercase;letter-spacing:1px}
+.g{display:flex;gap:8px;align-items:center;padding:4px;border-radius:7px;cursor:pointer}.g:hover{background:#262631}.g.sel{background:#ff3d8b33}
+.g img{width:44px;height:44px;object-fit:contain;background:#fff;border-radius:5px;flex:none}.g span{font-size:11px;word-break:break-all;color:#cfcfda}
+main{position:relative}#view{width:100%;height:100%;display:block}
+#hint{position:absolute;left:12px;bottom:12px;background:#000a;padding:6px 10px;border-radius:7px;color:var(--dim)}#busy{position:absolute;top:12px;left:12px;background:#000a;padding:6px 10px;border-radius:7px;display:none}
+.right{background:var(--panel);padding:12px;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.card{background:#16161d;border:1px solid var(--line);border-radius:10px;padding:10px}.card h3{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--dim)}
+.row{display:flex;align-items:center;gap:8px;margin:6px 0}.row label{width:64px;color:var(--dim)}.row input[type=range]{flex:1}
+#uv{width:100%;aspect-ratio:1;background:#333;border-radius:6px;image-rendering:pixelated}.muted{color:var(--dim);font-size:12px}
+#layers div{padding:5px 8px;border-radius:6px;cursor:pointer}#layers div.sel{background:#ff3d8b33}
+
+/* ---- shared Leonida Studio look ---- */
+:root{--bg:#0d0e12;--panel:#14151b;--panel2:#191a22;--line:#24262f;--line2:#30323e;--txt:#eceef4;--dim:#8a8ea2;--faint:#5d6175;--acc:#ff3d8b;--acc2:#7fd8ff;--ok:#2bd97a}
+body{font:13px/1.45 "Segoe UI Variable","Segoe UI",system-ui,sans-serif;grid-template-rows:56px 1fr}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#2a2c37;border-radius:10px;border:3px solid transparent;background-clip:padding-box}
+header{background:var(--panel)!important;gap:18px!important;padding:0 18px!important}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.3px;font-size:15px}.brand img{width:28px;height:28px;border-radius:7px}.brand b{color:var(--acc);font-weight:800}
+nav.top{display:flex;gap:4px;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:3px;margin:0!important}
+nav.top a{padding:5px 14px;border-radius:7px;color:var(--dim)!important;font-weight:500;text-decoration:none}nav.top a:hover{color:var(--txt)!important}nav.top a.on{background:var(--line2);color:var(--txt)!important}
+header .sub{margin-left:auto;color:var(--faint);font-size:12px}
+aside,.right{background:var(--panel)!important}
+button{background:var(--panel2);border:1px solid var(--line2);border-radius:8px;transition:background .12s,border-color .12s}button:hover{border-color:#464a5a;background:#1f2029}
+button.on,button.primary{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+input[type=text],select{background:var(--panel2);border:1px solid var(--line2);border-radius:8px;outline:none}input[type=text]:focus,select:focus{border-color:var(--acc)}
+input[type=range],input[type=checkbox]{accent-color:var(--acc)}
+.card{background:var(--panel2)!important;border:1px solid var(--line)!important;border-radius:10px!important;padding:12px!important}
+.card h3{font-size:11px!important;font-weight:700;letter-spacing:1.1px!important;color:var(--faint)!important}
+</style></head><body>
+<header><div class="brand"><img src="/icon.png" alt=""><span><b>LEONIDA</b> STUDIO</span></div><nav class="top"><a href="/editor">Print editor</a><a href="/wardrobe">Wardrobe</a><a href="/3d" class="on">3D workshop</a></nav><span class="sub">Click the garment to place your logo</span></header>
+<aside><input type="text" id="q" placeholder="Search garments (hoodiezip, tshirt…)"><div id="list"></div></aside>
+<main><canvas id="view"></canvas><div id="busy">Loading model…</div><div id="hint">Drag on the garment: move the logo · Drag around him: rotate · Wheel: zoom · Right-drag: pan · Ctrl+Z / Ctrl+Y</div></main>
+<div class="right">
+  <div class="card"><h3>Garment</h3><div id="gname" class="muted">Pick a garment on the left.</div>
+    <a id="inGame" style="display:none;margin-top:6px;font-size:12.5px" target="_self"></a>
+    <div class="row"><label>Fabric</label><input type="color" id="fabric" value="#2b2f3a"></div>
+    <div class="row"><label>Mannequin</label><input type="checkbox" id="mq" checked></div></div>
+  <div class="card"><h3>Logo / text</h3>
+    <div class="row"><button id="addImg">＋ Logo image</button><button id="addText">＋ Text</button><input type="file" id="file" accept="image/*" hidden></div>
+    <div id="layers" class="muted">No logos yet</div>
+    <div class="row"><label>Size</label><input type="range" id="size" min="2" max="80" value="18"></div>
+    <div class="row"><label>Rotate</label><input type="range" id="rot" min="-180" max="180" value="0"></div>
+    <div class="row"><label>Flip</label><input type="checkbox" id="flip"><span class="muted">mirror (if it reads backwards)</span></div>
+    <div class="row" id="trow"><label>Text</label><input type="text" id="txt"></div>
+    <div class="row" id="crow"><label>Colour</label><input type="color" id="col" value="#ffffff"></div>
+    <div class="row"><button id="del">Delete</button><button id="undoB">↶ Undo</button><button id="redoB">↷ Redo</button></div>
+    <div class="row"><button id="saveD">Save design</button><button id="loadD">Open design</button><input type="file" id="dfile" accept=".json" hidden></div></div>
+  <div class="card"><h3>Texture (UV layout)</h3><canvas id="uv" width="1024" height="1024"></canvas>
+    <div class="row"><button id="save">Save texture PNG</button></div>
+    <div class="muted">This is the picture that goes on the garment in the game.</div></div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+const $=id=>document.getElementById(id);
+const view=$('view'),renderer=new THREE.WebGLRenderer({canvas:view,antialias:true});renderer.setPixelRatio(devicePixelRatio);renderer.outputColorSpace=THREE.SRGBColorSpace;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x22222b);
+const cam=new THREE.PerspectiveCamera(35,1,0.01,50);cam.position.set(0,1.2,3);
+const ctl=new OrbitControls(cam,view);ctl.target.set(0,1.1,0);ctl.update();
+scene.add(new THREE.HemisphereLight(0xffffff,0x444455,2.2));const key=new THREE.DirectionalLight(0xffffff,2.2);key.position.set(2,3,3);scene.add(key);
+const rim=new THREE.DirectionalLight(0x88aaff,1.2);rim.position.set(-3,2,-3);scene.add(rim);
+const grid=new THREE.GridHelper(4,16,0x444455,0x2c2c38);scene.add(grid);
+function resize(){const r=view.parentElement.getBoundingClientRect();renderer.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;cam.updateProjectionMatrix()}addEventListener('resize',resize);resize();
+renderer.setAnimationLoop(()=>renderer.render(scene,cam));
+
+// ---------- models ----------
+const loader=new GLTFLoader();const root=new THREE.Group();scene.add(root);
+const url=(a,f)=>`/api/model?archive=${encodeURIComponent(a)}&file=${encodeURIComponent(f)}`;
+function load(a,f){return new Promise((ok,no)=>loader.load(url(a,f),g=>ok(g.scene),undefined,no))}
+let G={garments:[],mannequin:[]},mq=[],garment=null,current=null;
+const fitOnce={done:false};
+function fit(obj){if(fitOnce.done)return;const b=new THREE.Box3().setFromObject(obj);if(b.isEmpty())return;const c=b.getCenter(new THREE.Vector3()),s=b.getSize(new THREE.Vector3());
+  const up=Math.abs(s.z)>Math.abs(s.y)*1.3; if(up){root.rotation.x=-Math.PI/2}  // z-up exports
+  const b2=new THREE.Box3().setFromObject(root);const c2=b2.getCenter(new THREE.Vector3()),s2=b2.getSize(new THREE.Vector3());
+  ctl.target.copy(c2);cam.position.set(c2.x,c2.y+s2.y*0.1,c2.z+Math.max(s2.y,1)*1.6);grid.position.y=b2.min.y;ctl.update();fitOnce.done=true}
+function undress(gf){/* the mannequin takes off what the chosen garment covers */undress.f=gf;
+  const n=(gf||'').toLowerCase().replace(/^player_story000_0[01]_/,'');
+  const top=/^(shirt|tshirt|tanktop|sweat|hoodie|jacket|coat|vest|gilet|blazer|bra|basetops|crop|cardigan|polo|sweater|jumper|top|blouse|corset|bodysuit|swimsuit|dress|jumpsuit|romper|overall|apron|armor|bikinitop)/;
+  const bottom=/^(pants|shorts|skirt|jeans|leggings|basebottoms|dress|jumpsuit|romper|overall)/;
+  const feet=/^(shoes|boots|sneakers|sandals|heels|socks)/;
+  root.traverse(o=>{const p=o.userData&&o.userData.part;if(!p)return;
+    o.visible=!((/basetops/.test(p)&&top.test(n))||(/_pants/.test(p)&&bottom.test(n))||(/_boots/.test(p)&&feet.test(n)))})}
+async function loadMannequin(){$('busy').style.display='block';
+  const tint=f=>/hand_/.test(f)?0xc69c7e:/pants/.test(f)?0x3c4f70:/boots/.test(f)?0x4a3626:/basetops/.test(f)?0x2b2e36:null;
+  for(const [a,f] of G.mannequin){try{const o=await load(a,f);o.userData.part=f;const t=tint(f);
+    if(t!==null)o.traverse(m=>{if(m.isMesh&&m.material&&!m.material.map){m.material=m.material.clone();m.material.color.setHex(t)}});root.add(o);mq.push(o)}catch(e){console.warn('mannequin part failed',f,e)}}
+  if(undress.f)undress(undress.f);
+  fit(root);$('busy').style.display='none';syncMannequin()}
+function syncMannequin(){const c=current?current.cat:'';for(const o of mq){const f=o.userData.part;let show=$('mq').checked;
+  if(/pants/.test(f)&&/^(pants|shorts|skirt|fullbody|undies|dress)/.test(c))show=false;if(/boots/.test(f)&&/^(shoes|boots)/.test(c))show=false;o.visible=show}}
+$('mq').onchange=syncMannequin;
+
+// ---------- the painted texture ----------
+const uv=$('uv'),ux=uv.getContext('2d');const tex=new THREE.CanvasTexture(uv);tex.flipY=false;tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;
+let layers=[],sel=-1;
+function paint(){ux.fillStyle=$('fabric').value;ux.fillRect(0,0,uv.width,uv.height);
+  layers.forEach((L,i)=>{ux.save();ux.translate(L.u*uv.width,L.v*uv.height);ux.rotate(L.r*Math.PI/180);if(L.flip)ux.scale(-1,1);const w=L.s/100*uv.width;
+    if(L.type=='img'){const h=w*L.img.height/L.img.width;ux.drawImage(L.img,-w/2,-h/2,w,h)}else{ux.font=`900 ${w/4}px "Arial Black",Arial`;ux.fillStyle=L.color;ux.textAlign='center';ux.textBaseline='middle';ux.fillText(L.text,0,0)}
+    if(i==sel){ux.strokeStyle='#ff3d8b';ux.lineWidth=3;ux.strokeRect(-w/2,-w/2,w,w)}ux.restore()});tex.needsUpdate=true}
+function dress(obj){obj.traverse(m=>{if(!m.isMesh)return;const old=m.material;const mat=new THREE.MeshStandardMaterial({map:tex,roughness:.85,metalness:0,side:THREE.DoubleSide});
+  if(old&&old.normalMap){mat.normalMap=old.normalMap}m.material=mat})}
+$('fabric').oninput=paint;
+
+// ---------- garment list ----------
+async function init(){G=await (await fetch('/api/garments')).json();list();await loadMannequin();paint()}
+function list(){const q=$('q').value.toLowerCase();const by={};for(const g of G.garments){if(q&&!g.name.includes(q))continue;(by[g.cat]??=[]).push(g)}
+  $('list').innerHTML=Object.keys(by).sort().map(c=>`<div class="cat">${c} (${by[c].length})</div>`+by[c].map(g=>`<div class="g ${current&&current.key==g.key?'sel':''}" data-k="${g.key}"><img loading="lazy" src="/garment_thumbs/${g.key}.png" onerror="thumbRetry(this)"><span>${g.name.replace(/^player_story000_0[01]_/,'★ ')}</span></div>`).join('')).join('')}
+$('q').oninput=list;
+// which shop prints suit this kind of garment (the print editor's garment types)
+const CAT2TYPE=[[/^hoodiezip/,'zip','zip-ups'],[/^hoodie/,'hoodie','hoodies'],[/^(jacket|gilet)/,'jacket','jackets'],[/^sweatshirt/,'sweat','sweatshirts'],
+  [/^tshirtpolo|^shirt/,'shirt','shirts & polos'],[/^tshirt|^basetops/,'tee','T-shirts'],[/^tanktop/,'tank','tank tops'],[/^hat/,'hat','caps & hats'],
+  [/^(pants|shorts)/,'legs','shorts & pants'],[/^(shoes|boots)/,'shoes','shoes']];
+function inGameLink(g){const m=CAT2TYPE.find(([re])=>re.test(g.cat));const a=$('inGame');
+  if(!m){a.style.display='none';return}a.href='/editor?type='+m[1];a.textContent=`In the game: put your logo on ${m[2]} that come with a print →`;a.style.display='block'}
+$('list').onclick=async e=>{const d=e.target.closest('.g');if(!d)return;const g=G.garments.find(x=>x.key==d.dataset.k);current=g;list();$('gname').textContent=g.name;inGameLink(g);$('busy').style.display='block';
+  try{const o=await load(g.archive,g.file);if(garment)root.remove(garment);garment=o;dress(o);root.add(o);undress(g.file);fit(root)}catch(err){$('gname').textContent='Could not load: '+err}
+  $('busy').style.display='none';syncMannequin()};
+
+// ---------- placing logos on the model ----------
+const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();let dragging=false;
+function hitUV(e){const r=view.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,cam);
+  const h=garment&&ray.intersectObject(garment,true).find(h=>h.uv&&h.object.visible);return h?h.uv:null}
+view.addEventListener('pointerdown',e=>{if(e.button!==0||sel<0)return;const uvp=hitUV(e);if(!uvp)return;
+  e.stopImmediatePropagation();dragging=true;ctl.enabled=false;view.setPointerCapture(e.pointerId);layers[sel].u=uvp.x;layers[sel].v=uvp.y;paint()},true);
+view.addEventListener('pointermove',e=>{if(!dragging)return;const uvp=hitUV(e);if(uvp){layers[sel].u=uvp.x;layers[sel].v=uvp.y;paint()}});
+view.addEventListener('pointerup',()=>{if(dragging){dragging=false;ctl.enabled=true;record()}});
+function addLayer(L){layers.push(Object.assign({u:.5,v:.5,s:+$('size').value,r:0,flip:false},L));sel=layers.length-1;sync();paint()}
+$('addImg').onclick=()=>$('file').click();$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;c.getContext('2d').drawImage(img,0,0);
+  const i2=new Image();i2.onload=()=>addLayer({type:'img',img:i2,name:f.name});i2.src=c.toDataURL('image/png')};img.src=URL.createObjectURL(f);e.target.value=''};
+$('addText').onclick=()=>addLayer({type:'text',text:'YOUR BRAND',color:'#ffffff',name:'Text'});
+function sync(){$('layers').innerHTML=layers.map((l,i)=>`<div class="${i==sel?'sel':''}" data-i="${i}">${l.type=='img'?'🖼':'𝐓'} ${(l.type=='img'?l.name:l.text).slice(0,26)}</div>`).join('')||'No logos yet';
+  const L=layers[sel];$('trow').style.display=$('crow').style.display=L&&L.type=='text'?'':'none';if(!L)return;$('size').value=L.s;$('rot').value=L.r;$('flip').checked=L.flip;if(L.type=='text'){$('txt').value=L.text;$('col').value=L.color}}
+$('layers').onclick=e=>{const d=e.target.closest('[data-i]');if(d){sel=+d.dataset.i;sync();paint()}};
+for(const [id,f] of [['size',(L,v)=>L.s=+v],['rot',(L,v)=>L.r=+v],['txt',(L,v)=>L.text=v],['col',(L,v)=>L.color=v]])$(id).oninput=e=>{const L=layers[sel];if(L){f(L,e.target.value);paint();if(id=='txt')sync(),$('txt').focus()}};
+$('flip').onchange=e=>{const L=layers[sel];if(L){L.flip=e.target.checked;paint()}};
+$('del').onclick=()=>{layers.splice(sel,1);sel=layers.length-1;sync();paint()};
+$('save').onclick=()=>{const s=sel;sel=-1;paint();const a=document.createElement('a');a.download=(current?current.name:'garment')+'_texture.png';a.href=uv.toDataURL('image/png');a.click();sel=s;paint()};
+// ---------- undo / redo, keys, save / open ----------
+let hist=[],fut=[],last=null;const snap=()=>JSON.stringify({fabric:$('fabric').value,layers:layers.map(l=>({...l,img:undefined,src:l.img?l.img.src:undefined}))});
+function record(){const s=snap();if(s===last)return;if(last!==null){hist.push(last);fut=[];if(hist.length>100)hist.shift()}last=s}
+const loadImg=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
+async function restore(s){const o=JSON.parse(s);$('fabric').value=o.fabric;layers=await Promise.all(o.layers.map(async l=>l.src?{...l,img:await loadImg(l.src)}:l));sel=Math.min(sel,layers.length-1);last=s;sync();paint()}
+$('undoB').onclick=()=>{if(hist.length){fut.push(last);restore(hist.pop())}};$('redoB').onclick=()=>{if(fut.length){hist.push(last);restore(fut.pop())}};
+document.addEventListener('keydown',e=>{if(e.target.tagName=='INPUT')return;if(e.ctrlKey&&e.key.toLowerCase()=='z'){e.preventDefault();$('undoB').click()}else if(e.ctrlKey&&e.key.toLowerCase()=='y'){e.preventDefault();$('redoB').click()}
+  else if(e.key=='Delete'&&sel>=0){$('del').click()}});
+for(const id of ['size','rot','txt','col','fabric','flip'])$(id).addEventListener('change',record);
+for(const id of ['addImg','addText','del'])$(id).addEventListener('click',()=>setTimeout(record,50));
+$('saveD').onclick=()=>{const o={app:'leonida-studio-3d',version:1,garment:current,...JSON.parse(snap())};const a=document.createElement('a');a.download=(current?current.name:'design')+'.leonida3d.json';
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'}));a.click()};
+$('loadD').onclick=()=>$('dfile').click();
+$('dfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const o=JSON.parse(await f.text());
+  if(o.garment){const d=[...document.querySelectorAll('.g')].find(x=>x.dataset.k==o.garment.key);if(d)d.click();else{$('q').value=o.garment.name;list();setTimeout(()=>{const d2=document.querySelector(`.g[data-k="${o.garment.key}"]`);if(d2)d2.click()},50)}}
+  await restore(JSON.stringify({fabric:o.fabric,layers:o.layers}))};
+sync();init().then(record);
+</script></body></html>

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="theme-color" content="#0b0c10"><link rel="icon" href="/icon.png"><title>Leonida Studio · View on Jason</title>
+<script src="/native.js"></script>
+<script type="importmap">{"imports":{"three":"/vendor/three/three.module.js","three/addons/":"/vendor/three/addons/"}}</script>
+<style>
+:root{--bg:#0e0f13;--panel:#16171d;--line:#262833;--txt:#eceef4;--dim:#8b8fa3;--acc:#ff3d8b}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font:12.5px/1.4 "Segoe UI Variable","Segoe UI",system-ui,sans-serif;overflow:hidden}
+#view{position:absolute;inset:0;width:100%;height:100%;display:block}
+.bar{position:absolute;left:10px;right:10px;top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.glass{background:rgba(18,19,25,.82);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:10px;padding:6px 8px;display:flex;gap:8px;align-items:center}
+select{background:#1d1f27;color:var(--txt);border:1px solid #30323f;border-radius:7px;padding:4px 6px;font:inherit;max-width:230px}
+label{color:var(--dim);display:flex;gap:6px;align-items:center}input[type=range]{width:86px;accent-color:var(--acc)}
+.seg{display:flex;background:#1d1f27;border:1px solid #30323f;border-radius:7px;overflow:hidden}.seg button{background:none;border:0;color:var(--dim);padding:4px 10px;font:inherit;cursor:pointer}.seg button.on{background:var(--acc);color:#fff}
+#busy{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:none}
+#note{position:absolute;left:10px;bottom:10px;right:10px;color:var(--dim);font-size:10.5px;pointer-events:none;text-shadow:0 1px 2px #000;line-height:1.35}
+button.glass{color:var(--txt);cursor:pointer;font:inherit;padding:5px 10px}
+#adjust{position:absolute;top:52px;right:10px;display:none;flex-direction:column;align-items:stretch;padding:10px 12px;gap:8px}#adjust.on{display:flex}#adjust label{justify-content:space-between}
+@media (max-height:520px){#note{display:none}}
+</style></head><body>
+<canvas id="view"></canvas>
+<div class="bar">
+  <select id="model" class="glass" title="Garment model" style="flex:1;min-width:0;max-width:none"></select>
+  <div class="seg glass" style="padding:0"><button data-side="front" class="on">Front</button><button data-side="back">Back</button></div>
+  <button id="adj" class="glass" title="Adjust where the logo sits">⚙</button>
+</div>
+<div id="adjust" class="glass"><label>Size <input type="range" id="sz" min="10" max="90" value="30"></label><label>Height <input type="range" id="hy" min="0" max="100" value="62"></label><label>Left/right <input type="range" id="hx" min="-40" max="40" value="0"></label></div>
+<div id="busy" class="glass">Loading model…</div>
+<div id="note">Preview only: the game uses its own print layout, so the exact spot and size can differ a bit. Drag to turn · wheel to zoom · ⚙ to move the logo.</div>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+const $=id=>document.getElementById(id), P=new URLSearchParams(location.search);
+const view=$('view'),renderer=new THREE.WebGLRenderer({canvas:view,antialias:true,alpha:true});renderer.setPixelRatio(devicePixelRatio);renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(30,1,0.01,50);
+const ctl=new OrbitControls(cam,view);ctl.enableDamping=true;
+scene.add(new THREE.HemisphereLight(0xffffff,0x3a3a48,2.0));
+const key=new THREE.DirectionalLight(0xffffff,2.4);key.position.set(1.5,3,3);scene.add(key);
+const fill=new THREE.DirectionalLight(0xffd8e8,0.8);fill.position.set(-2,1.5,2);scene.add(fill);
+const rim=new THREE.DirectionalLight(0x88aaff,1.4);rim.position.set(-2,2.5,-3);scene.add(rim);
+const floor=new THREE.Mesh(new THREE.CircleGeometry(0.9,64),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.35}));floor.rotation.x=-Math.PI/2;scene.add(floor);
+function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}addEventListener('resize',resize);resize();
+renderer.setAnimationLoop(()=>{ctl.update();renderer.render(scene,cam)});
+
+// ---------- the design, projected in the garment's shader ----------
+const decalCanvas=document.createElement('canvas');decalCanvas.width=decalCanvas.height=4;
+const decalTex=new THREE.CanvasTexture(decalCanvas);decalTex.colorSpace=THREE.SRGBColorSpace;decalTex.anisotropy=8;decalTex.flipY=false;
+const U={uDecal:{value:decalTex},uBox:{value:new THREE.Vector4(0,1.3,.3,.3)},uSide:{value:1}};
+function garmentMaterial(old,fabric){
+  const m=new THREE.MeshStandardMaterial({color:fabric,roughness:.88,metalness:0,side:THREE.DoubleSide});
+  if(old&&old.normalMap)m.normalMap=old.normalMap;
+  m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
+    s.vertexShader='varying vec3 vDP;varying vec3 vDN;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvDP=(modelMatrix*vec4(transformed,1.0)).xyz;vDN=normalize(mat3(modelMatrix)*objectNormal);');
+    s.fragmentShader='uniform sampler2D uDecal;uniform vec4 uBox;uniform float uSide;varying vec3 vDP;varying vec3 vDN;\n'+s.fragmentShader.replace('#include <map_fragment>',
+      `#include <map_fragment>
+      { vec2 d=vec2((vDP.x-uBox.x)*uSide/uBox.z+0.5,(uBox.y-vDP.y)/uBox.w+0.5);
+        float facing=smoothstep(0.15,0.45,vDN.z*uSide);
+        if(d.x>0.0&&d.x<1.0&&d.y>0.0&&d.y<1.0&&facing>0.0){vec4 t=texture2D(uDecal,d);diffuseColor.rgb=mix(diffuseColor.rgb,t.rgb,t.a*facing);} }`)};
+  m.customProgramCacheKey=()=>'leonida-decal';return m}
+
+// ---------- models ----------
+const loader=new GLTFLoader(),root=new THREE.Group();scene.add(root);
+const url=(a,f)=>`/api/model?archive=${encodeURIComponent(a)}&file=${encodeURIComponent(f)}`;
+const load=(a,f)=>new Promise((ok,no)=>loader.load(url(a,f),g=>ok(g.scene),undefined,no));
+let G={garments:[],mannequin:[]},garment=null,fabric=new THREE.Color('#2b2f3a'),gBox=null,upAxisFixed=false;
+async function loadMannequin(){const tint=f=>/hand_/.test(f)?0xc69c7e:/pants/.test(f)?0x3c4f70:/boots/.test(f)?0x4a3626:/basetops/.test(f)?0x2b2e36:null;
+  for(const [a,f] of G.mannequin){try{const o=await load(a,f);o.userData.part=f;const t=tint(f);
+    o.traverse(m=>{if(m.isMesh&&m.material){m.material=m.material.clone();if(t!==null&&!m.material.map)m.material.color.setHex(t)}});root.add(o)}catch(e){}}
+  if(undress.f)undress(undress.f);frame()}
+function frame(){const b=new THREE.Box3().setFromObject(root);if(b.isEmpty())return;const s=b.getSize(new THREE.Vector3());
+  if(!upAxisFixed&&Math.abs(s.z)>Math.abs(s.y)*1.3){root.rotation.x=-Math.PI/2;upAxisFixed=true}
+  const b2=new THREE.Box3().setFromObject(root),c=b2.getCenter(new THREE.Vector3()),s2=b2.getSize(new THREE.Vector3());
+  floor.position.y=b2.min.y+0.002;const ty=c.y+s2.y*.2;ctl.target.set(c.x,ty,c.z);cam.position.set(c.x,ty+.05,c.z+s2.y*1.75);ctl.update()}
+const want=(P.get('cat')||'').split(',').filter(Boolean);
+const nice=n=>n.replace(/^player_story000_0[01]_/,'').replace(/\.#dd$/,'').replace(/\+hi$/,'').replace(/_[mf]r1_/,' · ').replace(/_/g,' ');
+function fillModels(){const exact=P.getAll('m').map((x,i)=>{const [a,f]=x.split('|');let g=G.garments.find(y=>y.archive==a&&y.file==f);
+    if(!g){g={key:'EX'+i,archive:a,file:f,name:f.replace(/\.#dd$/,''),cat:'exact',player:false};G.garments.push(g)}return g});
+  const L=G.garments.filter(g=>!exact.includes(g)&&want.length&&want.some(w=>g.cat.startsWith(w)));
+  const rank=g=>{const i=want.findIndex(w=>g.cat===w||g.cat.startsWith(w));if(i<0)return 99;let r=i*100;const n=g.name;
+    if(g.player)r-=50; if(/_(o|oc|h|hu)_/.test(n))r+=10; if(/_(loose|slim|disheveled|cropped)_/.test(n))r+=5; if(/_non_|_short_/.test(n))r+=3; if(!/\+hi/.test(n))r+=1;return r};
+  const sorted=L.slice().sort((a,b)=>(rank(a)-rank(b))||a.name.localeCompare(b.name));
+  const opt=(g,pre)=>`<option value="${g.key}">${pre}${nice(g.name).slice(0,48)}</option>`;
+  $('model').innerHTML=(exact.length?`<optgroup label="${P.get('approx')?'Closest model':'This item\'s model'}">${exact.map(g=>opt(g,'✓ ')).join('')}</optgroup>`:'')+
+    (sorted.length?`<optgroup label="Similar models">${sorted.map(g=>opt(g,g.player?'★ ':'')).join('')}</optgroup>`:'');
+  if(!exact.length&&!sorted.length)$('model').innerHTML=G.garments.slice(0,200).map(g=>opt(g,'')).join('')}
+if(P.get('fab'))fabric.set(P.get('fab'));
+function undress(gf){/* the mannequin takes off what the chosen garment covers */undress.f=gf;
+  const n=(gf||'').toLowerCase().replace(/^player_story000_0[01]_/,'');
+  const top=/^(shirt|tshirt|tanktop|sweat|hoodie|jacket|coat|vest|gilet|blazer|bra|basetops|crop|cardigan|polo|sweater|jumper|top|blouse|corset|bodysuit|swimsuit|dress|jumpsuit|romper|overall|apron|armor|bikinitop)/;
+  const bottom=/^(pants|shorts|skirt|jeans|leggings|basebottoms|dress|jumpsuit|romper|overall)/;
+  const feet=/^(shoes|boots|sneakers|sandals|heels|socks)/;
+  root.traverse(o=>{const p=o.userData&&o.userData.part;if(!p)return;
+    o.visible=!((/basetops/.test(p)&&top.test(n))||(/_pants/.test(p)&&bottom.test(n))||(/_boots/.test(p)&&feet.test(n)))})}
+async function pick(k){const g=G.garments.find(x=>x.key==k);if(!g)return;$('busy').style.display='flex';
+  try{const o=await load(g.archive,g.file);if(garment)root.remove(garment);garment=o;
+    o.traverse(m=>{if(m.isMesh)m.material=garmentMaterial(m.material,fabric)});root.add(o);undress(g.file);
+    gBox=new THREE.Box3().setFromObject(o);place()}catch(e){console.warn(e)}
+  $('busy').style.display='none'}
+$('model').onchange=e=>pick(e.target.value);
+let side=1;for(const b of document.querySelectorAll('.seg button'))b.onclick=()=>{side=b.dataset.side=='back'?-1:1;U.uSide.value=side;for(const x of document.querySelectorAll('.seg button'))x.classList.toggle('on',x===b);
+  ctl.setAzimuthalAngle(side>0?0:Math.PI)};
+function place(){if(!gBox)return;const s=gBox.getSize(new THREE.Vector3()),c=gBox.getCenter(new THREE.Vector3());
+  const w=s.x*(+$('sz').value/100), asp=decalCanvas.height/decalCanvas.width;
+  U.uBox.value.set(c.x+s.x*(+$('hx').value/100),gBox.min.y+s.y*(+$('hy').value/100),w,w*asp)}
+for(const id of ['sz','hy','hx'])$(id).oninput=place;
+$('adj').onclick=()=>$('adjust').classList.toggle('on');
+
+// ---------- the editor pushes the design here ----------
+window.leonidaUpdate=()=>{const p=parent&&parent!==window&&parent.leonidaPreview?parent.leonidaPreview():null;if(!p)return;
+  if(p.fabric){fabric.set(p.fabric);if(garment)garment.traverse(m=>{if(m.isMesh&&m.material.color)m.material.color.copy(fabric)})}
+  const c=p.canvas;decalCanvas.width=c.width;decalCanvas.height=c.height;decalCanvas.getContext('2d').drawImage(c,0,0);decalTex.needsUpdate=true;place()};
+(async()=>{G=await (await fetch('/api/garments')).json();fillModels();await loadMannequin();
+  if($('model').value)await pick($('model').value);window.leonidaUpdate();frame()})();
+</script></body></html>

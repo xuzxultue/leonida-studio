@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="theme-color" content="#0b0c10"><title>Leonida Studio · Settings</title>
+<link rel="stylesheet" href="/theme.css">
+<style>
+body{display:grid;grid-template-rows:auto minmax(0,1fr);height:100vh;overflow:hidden}
+#sub{display:flex;gap:4px;padding:14px 28px 0;border-bottom:1px solid var(--line);background:var(--bg)}
+#sub button{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;padding:10px 14px 12px;color:var(--dim);font-weight:600}
+#sub button:hover{color:var(--txt)}#sub button.on{color:var(--txt);border-bottom-color:var(--acc)}
+#wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:26px;padding:22px 28px;overflow:auto;min-height:0}
+.group{display:none;flex-direction:column;gap:6px}.group.on{display:flex}
+h3{margin:18px 4px 6px;font:700 15px/1 var(--display);letter-spacing:1.2px;text-transform:uppercase;color:#aeb2c4}
+h3:first-child{margin-top:2px}
+.set{display:flex;align-items:center;gap:18px;padding:13px 16px;border-radius:11px;background:var(--panel);border:1px solid var(--line)}
+.set:hover{border-color:var(--line2)}
+.set .l{flex:1;min-width:0}.set .t{font-weight:600}.set .d{color:var(--dim);font-size:12.5px;margin-top:2px;line-height:1.5}
+.path{font:12.5px/1.4 Consolas,monospace;color:#d8dbe6;word-break:break-all;margin-top:4px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:4px 11px;border-radius:20px;background:#1d1f28;border:1px solid var(--line2);white-space:nowrap}
+.ok{color:var(--ok)}.bad{color:#ff6b7a}.wn{color:var(--warn)}
+.side{display:flex;flex-direction:column;gap:12px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.box h4{margin:0 0 6px;font:700 17px/1.1 var(--display);text-transform:uppercase;letter-spacing:.6px}
+.box p{margin:0;color:var(--dim);line-height:1.55;font-size:12.5px}
+.bar{height:8px;border-radius:8px;background:#20222c;overflow:hidden;margin-top:10px}.bar div{height:100%;width:0;background:linear-gradient(90deg,var(--acc),#ff8ab8);transition:width .4s}
+.msg{font-size:12.5px;margin-top:6px}
+.credits{display:flex;flex-direction:column;gap:8px;font-size:12.5px;color:#c5c8d6;line-height:1.5}
+.credits b{color:var(--txt)}.credits a{color:#ff8ab8}
+</style></head><body>
+<div id="sub">
+  <button data-g="general" class="on">General</button>
+  <button data-g="vodka">Game &amp; VODKA</button>
+  <button data-g="catalogue">Catalogue</button>
+  <button data-g="storage">Storage</button>
+  <button data-g="restore">Restore</button>
+  <button data-g="about">About</button>
+</div>
+<div id="wrap">
+<div>
+  <div class="group on" id="g-general">
+    <h3>Sending designs</h3>
+    <div class="set"><div class="l"><div class="t">Send designs to the game</div><div class="d">On: Apply puts your print into VODKA's textures folder. Off: designs are saved to a folder only.</div></div><label class="sw"><input type="checkbox" data-cfg="install_to_vodka"><span></span></label></div>
+    <div class="set"><div class="l"><div class="t">Re-dress your character after each change</div><div class="d">Asks the game to reload his clothes once, so a live change shows sooner.</div></div><label class="sw"><input type="checkbox" data-cfg="auto_refresh"><span></span></label></div>
+    <div class="set"><div class="l"><div class="t">Embroidered logos</div><div class="d">Prints that are stitched in the game also get stitches in the shape of your design, so the old logo's bumps don't show through.</div></div><label class="sw"><input type="checkbox" data-cfg="embroidery"><span></span></label></div>
+    <h3>Help</h3>
+    <div class="set"><div class="l"><div class="t">Tour</div><div class="d">The short walk-through of the wardrobe, editor and sending to the game.</div></div><button id="tourBtn">Show the tour</button></div>
+    <div class="set"><div class="l"><div class="t">Setup</div><div class="d">Run the first-start setup again (folders, VODKA connection, catalogue).</div></div><button id="setupBtn">Run setup</button></div>
+  </div>
+
+  <div class="group" id="g-vodka">
+    <h3>Folders</h3>
+    <div class="set"><div class="l"><div class="t">Game folder</div><div class="path" id="gamePath"></div></div><span id="gameOk"></span><button data-browse="game_dir">Change…</button><button data-open="game">Open</button></div>
+    <div class="set"><div class="l"><div class="t">VODKA folder</div><div class="path" id="vodkaPath"></div></div><span id="vodkaOk"></span><button data-browse="vodka_dir">Change…</button><button data-open="vodka">Open</button></div>
+    <div class="msg bad" id="pathErr"></div>
+    <h3>VODKA connection</h3>
+    <div class="set"><div class="l"><div class="t">Live texture loader</div><div class="d">VISE's texture plugin with live updates (replaces vise-textures.asi; VODKA's own is backed up).</div></div><span id="p1"></span></div>
+    <div class="set"><div class="l"><div class="t">Wardrobe reader</div><div class="d">Reads which clothes Jason and Lucia own. Read-only.</div></div><span id="p2"></span></div>
+    <div class="set"><div class="l"><div class="t">Re-dress script</div><div class="d">Luau script that reloads your character's clothes after a change.</div></div><span id="p3"></span></div>
+    <div class="set"><div class="l"><div class="t">Plugins</div><div class="d" id="plugHint">Close the game before installing or removing plugins.</div></div><button class="primary" id="installBtn">Install / repair</button><button class="danger" id="uninstallBtn">Remove from VODKA</button></div>
+    <div class="msg" id="plugMsg"></div>
+  </div>
+
+  <div class="group" id="g-catalogue">
+    <h3>Catalogue</h3>
+    <div class="set"><div class="l"><div class="t">Read from your game</div><div class="d" id="catInfo"></div><div class="bar" id="catBarW" style="display:none"><div id="catBar"></div></div><div class="msg" id="catMsg"></div></div><button class="primary" id="buildBtn">Rebuild</button></div>
+    <div class="set"><div class="l"><div class="t">After a game update</div><div class="d">Leonida Studio notices when the game files change and asks you to rebuild, so prints and items match the new version.</div></div></div>
+  </div>
+
+  <div class="group" id="g-storage">
+    <h3>Your work</h3>
+    <div class="set"><div class="l"><div class="t">Designs</div><div class="d" id="designsInfo"></div></div><button data-open="designs">Open folder</button></div>
+    <div class="set"><div class="l"><div class="t">Prints in the game</div><div class="d" id="modsInfo"></div></div><button data-open="mods">Open folder</button></div>
+    <h3>Cache</h3>
+    <div class="set"><div class="l"><div class="t">Garment pictures and 3D models</div><div class="d" id="cacheInfo"></div></div><button id="clearCache">Clear</button></div>
+    <div class="set"><div class="l"><div class="t">Data folder</div><div class="path" id="dataPath"></div></div><button data-open="data">Open</button></div>
+  </div>
+
+  <div class="group" id="g-restore">
+    <h3>Undo everything</h3>
+    <div class="set"><div class="l"><div class="t">Restore game look</div><div class="d">Puts every original print back: your designs, live-ready copies and stitched logos. Works live while you play. Your designs stay saved, so you can apply them again.</div></div><button class="primary" id="restoreLive">Restore</button></div>
+    <div class="set"><div class="l"><div class="t">Remove all files from VODKA's textures folder</div><div class="d">Deletes every texture file Leonida Studio put into VODKA. Takes effect at the next game start.</div></div><button class="danger" id="restoreDel">Remove files</button></div>
+    <div class="set"><div class="l"><div class="t">Disconnect from VODKA</div><div class="d">Gives VODKA its own texture plugin back and removes the wardrobe reader. Close the game first.</div></div><button class="danger" id="restoreUninst">Disconnect</button></div>
+    <div class="msg" id="restoreMsg"></div>
+  </div>
+
+  <div class="group" id="g-about">
+    <h3>Leonida Studio</h3>
+    <div class="set"><div class="l"><div class="t" id="aboutVer">Leonida Studio</div><div class="d">A fan-made print editor for GTA VI single player, through VODKA and VISE. Not made, endorsed or supported by Rockstar Games or Take-Two Interactive. No game files are included: everything is read from your own copy of the game.</div></div></div>
+    <div class="set"><div class="l"><div class="t">Brand logos</div><div class="d">Logos of real brands belong to their owners. Use them for your own single-player game only, and never sell designs or mods that contain them.</div></div></div>
+    <h3>Updates</h3>
+    <div class="set"><div class="l"><div class="t">Check for updates when Leonida Studio starts</div><div class="d">Asks GitHub whether a newer version is out. Nothing about you or your designs is sent.</div></div><label class="sw"><input type="checkbox" data-cfg="check_updates"><span></span></label></div>
+    <div class="set"><div class="l"><div class="t">Version</div><div class="d" id="updState">…</div></div><button id="updCheck">Check now</button></div>
+    <h3>Built with</h3>
+    <div class="set"><div class="l credits">
+      <div><b>VISE</b> by letilav0 — MIT License. The live texture loader is VISE's vise-textures plugin with a live-reload change.</div>
+      <div><b>openRAGE</b> by Two-Play — GPL-3.0. Reads the game's archives, data and models (unmodified; source: github.com/Two-Play/openRAGE).</div>
+      <div><b>VODKA</b> (larp-formats) by skuza-oss — GPL-3.0. Its BCPack code unpacks the game's textures (bcunpack, source included).</div>
+      <div><b>Kerosene</b> by ACDevkit and contributors — MIT License. The wardrobe item list and categories.</div>
+      <div><b>three.js</b> — MIT License. 3D views.</div>
+      <div><b>Python</b>, <b>Pillow</b>, <b>NumPy</b>, <b>texture2ddecoder</b> — their own open licences.</div>
+    </div><button data-open="licenses">Licences</button></div>
+  </div>
+</div>
+<div class="side">
+  <div class="box"><h4 id="sideT">Status</h4><p id="sideP"></p></div>
+  <div class="box"><h4>Game</h4><p id="sideGame"></p></div>
+</div>
+</div>
+<script src="/native.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const api=(p,b)=>fetch(p,b===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json());
+const mb=n=>n>=1<<30?(n/(1<<30)).toFixed(2)+' GB':(n/(1<<20)).toFixed(1)+' MB';
+let A=null,poll=null;
+function show(g){document.querySelectorAll('#sub button').forEach(b=>b.classList.toggle('on',b.dataset.g===g));document.querySelectorAll('.group').forEach(x=>x.classList.toggle('on',x.id==='g-'+g));history.replaceState(null,'','#'+g)}
+document.querySelectorAll('#sub button').forEach(b=>b.onclick=()=>show(b.dataset.g));
+if(location.hash&&$('g-'+location.hash.slice(1)))show(location.hash.slice(1));
+const st=s=>s==='installed'?'<span class="pill"><span class="ok">●</span> Installed</span>':s==='other'?'<span class="pill"><span class="wn">●</span> VODKA\'s own</span>':'<span class="pill"><span class="bad">●</span> Not installed</span>';
+async function load(){
+  A=await api('/api/app');const C=A.config;
+  document.querySelectorAll('[data-cfg]').forEach(i=>i.checked=!!C[i.dataset.cfg]);
+  $('gamePath').textContent=C.game_dir||'not chosen';$('gameOk').innerHTML=A.game_ok?'<span class="pill"><span class="ok">●</span> Found</span>':'<span class="pill"><span class="bad">●</span> Not found</span>';
+  $('vodkaPath').textContent=C.vodka_dir;$('vodkaOk').innerHTML=A.vodka_ok?`<span class="pill"><span class="ok">●</span> VISE ${A.vise_version||'?'}</span>`:'<span class="pill"><span class="bad">●</span> Not found</span>';
+  $('p1').innerHTML=st(A.plugins['vise-textures.asi']);$('p2').innerHTML=st(A.plugins['leonida-wardrobe.asi']);$('p3').innerHTML=st(A.plugins['leonida_studio_refresh.luau']);
+  $('installBtn').disabled=$('uninstallBtn').disabled=$('restoreUninst').disabled=A.game_running;
+  $('plugHint').innerHTML=A.game_running?'<span class="wn">The game is running. Close it to install or remove plugins.</span>':'Close the game before installing or removing plugins.';
+  const c=A.catalogue,b=A.build||{};
+  $('catInfo').innerHTML=c.built?`${c.prints?c.prints.toLocaleString()+' prints · ':''}${c.built_at?'built '+new Date(c.built_at*1000).toLocaleString():'built with an earlier version'}${c.stale?' · <span class="wn">the game changed since: rebuild</span>':''}`:'<span class="wn">Not built yet.</span>';
+  if(b.running){$('catBarW').style.display='block';$('catBar').style.width=(b.percent||0)+'%';$('catMsg').textContent=`${b.label||''} ${b.detail||''}`;$('buildBtn').disabled=true;if(!poll)poll=setInterval(load,1500)}
+  else{$('buildBtn').disabled=false;$('catBarW').style.display='none';if(poll){clearInterval(poll);poll=null;$('catMsg').innerHTML=b.error?`<span class="bad">${b.error}</span>`:'<span class="ok">Done.</span>';parent.leonidaReloadPages&&b.done&&0}}
+  $('designsInfo').textContent=`${A.designs} saved design${A.designs===1?'':'s'}`;
+  $('modsInfo').textContent=`${A.mine} of your prints · ${A.prepared} live-ready copies · ${mb(A.mods_bytes)}`;
+  $('cacheInfo').textContent=mb(A.cache_bytes)+' — made from your game when needed; safe to clear.';
+  $('dataPath').textContent=A.data_dir;
+  $('aboutVer').textContent='Leonida Studio '+A.version;
+  $('sideT').textContent=A.plugins.ok&&C.install_to_vodka?'Connected':'Not connected';
+  $('sideP').innerHTML=A.plugins.ok&&C.install_to_vodka?`Designs go straight into VODKA. ${A.mine} of your prints are in the game.`:'Designs are saved to a folder. Connect to VODKA under Game &amp; VODKA to see them in the game.';
+  $('sideGame').innerHTML=A.game_running?'<span class="ok">● Running.</span> Live-ready items change while you play; new ones show after a restart.':'Not running.';
+}
+async function updState(force){const el=document.getElementById('updState');el.textContent='Checking…';
+  const u=force&&top.leonidaCheckUpdate?await top.leonidaCheckUpdate():await api('/api/update/check'+(force?'?force=1':''));
+  el.textContent=!u.enabled?`You have ${u.current}. Updates are not set up for this copy.`:u.error?`You have ${u.current}. ${u.error}`:
+    u.available?`${u.latest} is out (you have ${u.current}). Use the bar at the top of the window to update.`:`You have ${u.current}, the latest version.`}
+document.getElementById('updCheck').onclick=()=>updState(true);updState(false);
+document.querySelectorAll('[data-cfg]').forEach(i=>i.onchange=async()=>{const r=await api('/api/config',{[i.dataset.cfg]:i.checked});if(r.error)alert(r.error);load()});
+document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>api('/api/open',{which:b.dataset.open}));
+document.querySelectorAll('[data-browse]').forEach(b=>b.onclick=async()=>{const k=b.dataset.browse;const r=await api('/api/setup/browse',{title:k==='game_dir'?'Choose the GTA VI game folder':'Choose the VODKA folder',start:A.config[k]});
+  if(!r.path)return;const x=await api('/api/config',{[k]:r.path});$('pathErr').textContent=x.error||'';load()});
+$('tourBtn').onclick=()=>parent.leonidaTour&&parent.leonidaTour();
+$('setupBtn').onclick=()=>parent.leonidaSetup&&parent.leonidaSetup(0);
+$('installBtn').onclick=async()=>{const r=await api('/api/setup/install_plugins',{});$('plugMsg').innerHTML=r.error?`<span class="bad">${r.error}</span>`:'<span class="ok">Installed. Start the game to use them.</span>';load()};
+$('uninstallBtn').onclick=$('restoreUninst').onclick=async()=>{if(!confirm('Give VODKA its own texture plugin back and remove Leonida Studio\'s plugins?'))return;
+  const r=await api('/api/setup/uninstall_plugins',{});const m=r.error?`<span class="bad">${r.error}</span>`:'<span class="ok">'+r.done.join(' · ')+'</span>';$('plugMsg').innerHTML=m;$('restoreMsg').innerHTML=m;load()};
+$('buildBtn').onclick=async()=>{const r=await api('/api/catalogue/build',{});if(r.error){$('catMsg').innerHTML=`<span class="bad">${r.error}</span>`;return}$('catMsg').textContent='Starting…';poll=setInterval(load,1500);load()};
+$('clearCache').onclick=async()=>{const r=await api('/api/cache/clear',{});load()};
+$('restoreLive').onclick=async()=>{if(!confirm('Put every original print back in the game? Your designs stay saved.'))return;$('restoreMsg').textContent='Restoring…';
+  const r=await api('/api/restore_all',{});$('restoreMsg').innerHTML=r.error?`<span class="bad">${r.error}</span>`:`<span class="ok">${r.restored} textures back to the original${r.failed?` (${r.failed} could not be read; they go back after a restart)`:''}.</span>`;load()};
+$('restoreDel').onclick=async()=>{if(!confirm('Delete every texture file Leonida Studio put into VODKA? Takes effect at the next game start. Your designs stay saved.'))return;
+  const r=await api('/api/restore_all',{delete:true});$('restoreMsg').innerHTML=r.error?`<span class="bad">${r.error}</span>`:`<span class="ok">${r.restored} files removed.</span>`;load()};
+load();setInterval(()=>{if(!poll)load()},6000);
+</script>
+</body></html>

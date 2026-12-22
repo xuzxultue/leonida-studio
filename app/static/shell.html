@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="theme-color" content="#0b0c10"><link rel="icon" href="/icon.png">
+<title>Leonida Studio</title>
+<link rel="stylesheet" href="/theme.css">
+<style>
+body{display:grid;grid-template-rows:64px auto minmax(0,1fr) 46px;height:100vh;overflow:hidden}
+/* top bar */
+#top{grid-row:1;display:flex;align-items:center;gap:26px;padding:0 22px;background:var(--bar);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:11px}
+.logo img{width:30px;height:30px;border-radius:8px}
+.logo span{font:700 21px/1 var(--display);letter-spacing:.5px;text-transform:uppercase}.logo b{color:var(--acc);font-weight:700}
+#tabs{display:flex;gap:6px}
+#tabs button{background:none;border:0;padding:8px 18px;border-radius:10px;font:700 19px/1 var(--display);letter-spacing:.6px;text-transform:uppercase;color:#8e92a6;cursor:pointer;transition:color .12s,background .12s}
+#tabs button:hover{color:#e9ebf2}
+#tabs button.on{background:#f4f5f8;color:#0d0e12;transform:skewX(-6deg)}
+#tabs button.on span{display:inline-block;transform:skewX(6deg)}
+#tabs button span{display:inline-block}
+.right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.who{display:flex;gap:2px;padding:3px;border-radius:22px;background:var(--panel2);border:1px solid var(--line)}
+.who button{border:0;background:none;color:var(--dim);font:700 14px/1 var(--display);letter-spacing:.6px;text-transform:uppercase;padding:7px 15px;border-radius:18px;cursor:pointer}
+.who button:hover{color:#e9ebf2}.who button.on{background:var(--acc);color:#fff}
+.chip{display:flex;align-items:center;gap:8px;padding:7px 13px;border-radius:20px;background:var(--panel2);border:1px solid var(--line);font-size:12.5px;color:var(--dim);white-space:nowrap}
+.chip .d{width:8px;height:8px;border-radius:50%;background:#4a4e5e}.chip .d.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}.chip .d.warn{background:var(--warn)}
+.icon-btn{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;padding:0;font-size:16px}
+/* notice strip */
+#notice{grid-row:2;display:none;align-items:center;gap:12px;padding:9px 22px;background:#2a2112;border-bottom:1px solid #4a3a18;color:#ffd58a;font-size:13px}
+#notice.show{display:flex}#notice button{margin-left:auto}
+#upd{grid-row:2;display:none;align-items:center;gap:12px;padding:9px 22px;background:#1c1730;border-bottom:1px solid #3a2f63;color:#d9cfff;font-size:13px}
+#upd.show{display:flex}#upd .sp{margin-left:auto}#upd a{color:#fff;cursor:pointer;text-decoration:underline}
+#updating{position:fixed;inset:0;z-index:90;display:none;place-items:center;background:rgba(8,9,12,.92);color:#fff;font:600 18px var(--display);text-align:center}
+#updating.show{display:grid}
+/* pages */
+#pages{grid-row:3;position:relative;min-height:0}
+#pages iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:none;background:var(--bg)}
+#pages iframe.on{display:block}
+/* footer */
+#foot{grid-row:4;display:flex;align-items:center;gap:18px;padding:0 22px;background:var(--bar);border-top:1px solid var(--line);font-size:12.5px;color:var(--dim)}
+#foot .ver{font-weight:600;color:#c9ccd8}#foot .sep{width:1px;height:18px;background:var(--line2)}
+#foot .st{display:flex;align-items:center;gap:7px}
+#foot .grow{flex:1}
+/* overlays: setup + tour */
+.overlay{position:fixed;inset:0;z-index:50;display:none;place-items:center;background:radial-gradient(1200px 700px at 30% 10%,#2a1323 0%,#0b0c10 60%)}
+.overlay.show{display:grid}
+.wiz{width:min(860px,92vw);max-height:90vh;display:grid;grid-template-columns:250px 1fr;background:var(--panel);border:1px solid var(--line2);border-radius:18px;overflow:hidden;box-shadow:0 30px 90px #0009}
+.wiz nav{background:#101117;padding:28px 18px;display:flex;flex-direction:column;gap:4px;border-right:1px solid var(--line)}
+.wiz nav .logo{margin:0 6px 26px}
+.wiz nav .s{display:flex;align-items:center;gap:11px;padding:10px 10px;border-radius:10px;color:var(--faint);font-weight:600}
+.wiz nav .s i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;background:#1d1f28;color:var(--faint);border:1px solid var(--line2)}
+.wiz nav .s.on{color:var(--txt);background:var(--panel2)}.wiz nav .s.on i{background:var(--acc);border-color:var(--acc);color:#fff}
+.wiz nav .s.done{color:#b9bccb}.wiz nav .s.done i{background:var(--ok);border-color:var(--ok);color:#06210f}
+.wiz nav .foot{margin-top:auto;font-size:11.5px;color:var(--faint);padding:0 8px}
+.wiz section{padding:34px 38px 28px;display:flex;flex-direction:column;gap:16px;overflow:auto;min-height:480px}
+.wiz h1{margin:0;font:700 34px/1.05 var(--display);text-transform:uppercase;letter-spacing:.5px}
+.wiz h1 b{color:var(--acc);font-weight:700}
+.wiz p{margin:0;color:#c2c5d3;line-height:1.6}
+.wiz .actions{margin-top:auto;display:flex;gap:10px;justify-content:flex-end;align-items:center;padding-top:16px}
+.wiz .actions .left{margin-right:auto}
+.card{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.row{display:flex;align-items:center;gap:12px}
+.row .grow{flex:1;min-width:0}
+.path{font:12.5px/1.4 Consolas,monospace;color:#d8dbe6;word-break:break-all}
+.ok{color:var(--ok)}.bad{color:#ff6b7a}.wn{color:var(--warn)}
+.check{display:flex;gap:12px;align-items:flex-start;cursor:pointer;color:#c9ccd8;line-height:1.5}
+.check input{margin-top:3px;width:17px;height:17px;accent-color:var(--acc)}
+.list{display:flex;flex-direction:column;gap:6px}
+.list label{display:flex;gap:10px;align-items:center;padding:9px 12px;border-radius:9px;border:1px solid var(--line);cursor:pointer}
+.list label:hover{border-color:var(--line2)}.list input{accent-color:var(--acc)}
+.bar{height:10px;border-radius:10px;background:#20222c;overflow:hidden}.bar div{height:100%;width:0;background:linear-gradient(90deg,var(--acc),#ff8ab8);transition:width .4s}
+.big{font:700 15px/1 var(--display);letter-spacing:.6px;text-transform:uppercase;padding:12px 22px!important;border-radius:11px!important}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:3px 10px;border-radius:20px;background:#1d1f28;border:1px solid var(--line2)}
+/* tour */
+#tour{background:#05060acc;backdrop-filter:blur(3px)}
+.tcard{width:min(560px,92vw);background:var(--panel);border:1px solid var(--line2);border-radius:18px;overflow:hidden;box-shadow:0 30px 90px #000a}
+.tcard .art{height:170px;display:grid;place-items:center;font-size:64px;background:linear-gradient(135deg,#341528,#151a2a)}
+.tcard .body{padding:24px 28px 22px;display:flex;flex-direction:column;gap:12px}
+.tcard h2{margin:0;font:700 26px/1.1 var(--display);text-transform:uppercase;letter-spacing:.5px}
+.tcard p{margin:0;color:#c2c5d3;line-height:1.6}
+.dots{display:flex;gap:6px}.dots i{width:8px;height:8px;border-radius:50%;background:#2c2e3a}.dots i.on{background:var(--acc);width:22px;border-radius:6px}
+.spot{position:fixed;z-index:60;border-radius:12px;box-shadow:0 0 0 3px var(--acc),0 0 30px var(--acc);pointer-events:none;transition:all .25s;display:none}
+</style></head><body>
+<div id="top">
+  <div class="logo"><img src="/icon.png" alt=""><span><b>Leonida</b> Studio</span></div>
+  <div id="tabs">
+    <button data-tab="wardrobe" class="on"><span>Wardrobe</span></button>
+    <button data-tab="editor"><span>Print editor</span></button>
+    <button data-tab="studio"><span>3D workshop</span></button>
+    <button data-tab="settings"><span>Settings</span></button>
+  </div>
+  <div class="right">
+    <div class="who" id="who" title="Whose clothes you design: the wardrobe and 3D views follow this"><button data-who="jason">Jason</button><button data-who="lucia">Lucia</button></div>
+    <div class="chip" id="gameChip" title="Whether the game is running"><span class="d"></span><span>…</span></div>
+    <button class="icon-btn" id="helpBtn" title="How Leonida Studio works">?</button>
+  </div>
+</div>
+<div id="upd"><span>✨</span><span id="updText"></span><a id="updNotes">What's new</a><span class="sp"></span><button id="updLater">Later</button><button id="updGo" class="primary">Update now</button></div>
+<div id="updating"><div><div id="updMsg">Downloading the update…</div><div style="font:400 13px var(--ui,system-ui);color:#9aa0b4;margin-top:10px">Leonida Studio closes and opens again by itself.</div></div></div>
+<div id="notice"><span>⚠</span><span id="noticeText"></span><button id="noticeBtn" class="primary">Rebuild</button></div>
+<div id="pages">
+  <iframe data-tab="wardrobe" data-src="/wardrobe" title="Wardrobe"></iframe>
+  <iframe data-tab="editor" data-src="/editor" title="Print editor"></iframe>
+  <iframe data-tab="studio" data-src="/3d" title="3D workshop"></iframe>
+  <iframe data-tab="settings" data-src="/settings" title="Settings"></iframe>
+</div>
+<div id="foot">
+  <span class="ver" id="ver">Leonida Studio</span><span class="sep"></span>
+  <span class="st" id="plugSt"></span><span class="sep"></span>
+  <span class="st" id="modSt"></span>
+  <span class="grow"></span>
+  <span class="st" id="catSt"></span>
+</div>
+
+<!-- first start -->
+<div class="overlay" id="setup"><div class="wiz">
+  <nav>
+    <div class="logo"><img src="/icon.png" alt=""><span><b>Leonida</b> Studio</span></div>
+    <div class="s" data-s="0"><i>1</i>Welcome</div>
+    <div class="s" data-s="1"><i>2</i>Find your game</div>
+    <div class="s" data-s="2"><i>3</i>Connect to VODKA</div>
+    <div class="s" data-s="3"><i>4</i>Read your game</div>
+    <div class="s" data-s="4"><i>5</i>Ready</div>
+    <div class="foot">Single player only. Nothing is uploaded anywhere: everything stays on this PC.</div>
+  </nav>
+  <section id="wizBody"></section>
+</div></div>
+
+<!-- tour -->
+<div class="overlay" id="tour"><div class="tcard"><div class="art" id="tArt"></div><div class="body">
+  <div class="dots" id="tDots"></div><h2 id="tTitle"></h2><p id="tText"></p>
+  <div class="row" style="margin-top:6px"><button id="tSkip">Skip tour</button><span class="grow"></span><button id="tBack">Back</button><button class="primary" id="tNext">Next</button></div>
+</div></div></div>
+<div class="spot" id="spot"></div>
+
+<script src="/native.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const api=(p,b)=>fetch(p,b===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json());
+let APP=null,TAB=null;
+const mb=n=>n>=1<<30?(n/(1<<30)).toFixed(1)+' GB':(n/(1<<20)).toFixed(0)+' MB';
+
+/* ---------- tabs ---------- */
+function frame(tab){return document.querySelector(`#pages iframe[data-tab="${tab}"]`)}
+window.leonidaOpen=function(tab,url){
+  TAB=tab;
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+  document.querySelectorAll('#pages iframe').forEach(f=>f.classList.toggle('on',f.dataset.tab===tab));
+  const f=frame(tab);
+  if(url){f.src=url}else if(!f.getAttribute('src')){f.src=f.dataset.src}
+  localStorage.setItem('leonida.tab',tab);
+};
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>leonidaOpen(b.dataset.tab));
+window.leonidaReloadPages=function(){document.querySelectorAll('#pages iframe').forEach(f=>{if(f.getAttribute('src'))f.src=f.dataset.src})};
+
+/* ---------- status ---------- */
+function markWho(){const w=(APP&&APP.config.character)||'jason';document.querySelectorAll('#who button').forEach(b=>b.classList.toggle('on',b.dataset.who===w))}
+document.querySelectorAll('#who button').forEach(b=>b.onclick=async()=>{
+  const w=b.dataset.who;if(!APP||APP.config.character===w)return;
+  const st=document.querySelector('iframe[data-tab=studio]');let busy=false;
+  try{busy=!!(st&&st.getAttribute('src')&&st.contentWindow.document.querySelector('#layers [data-i]'))}catch(e){}
+  if(busy&&!confirm('The 3D workshop reloads for '+b.textContent+'. Logos you have not saved there will be lost. Switch anyway?'))return;
+  await api('/api/config',{character:w});APP.config.character=w;markWho();
+  document.querySelectorAll('#pages iframe[data-tab=wardrobe],#pages iframe[data-tab=studio]').forEach(f=>{if(f.getAttribute('src'))f.src=f.dataset.src})});
+async function refresh(){
+  try{APP=await api('/api/app')}catch(e){return}
+  markWho();
+  $('ver').textContent='Leonida Studio '+APP.version;
+  const g=$('gameChip');g.querySelector('.d').className='d'+(APP.game_running?' on':'');
+  g.lastElementChild.textContent=APP.game_running?'Game running':'Game not running';
+  const p=APP.plugins||{};
+  $('plugSt').innerHTML=!APP.vodka_ok?'<span class="bad">●</span> VODKA not found':p.ok?`<span class="ok">●</span> Connected to VODKA · VISE ${APP.vise_version||'?'}`:APP.config.install_to_vodka?'<span class="wn">●</span> Plugins need installing (Settings)':'<span class="wn">●</span> Designs are saved to a folder only';
+  $('modSt').textContent=`${APP.mine} of your prints in the game · ${APP.prepared} live-ready`;
+  const c=APP.catalogue;
+  $('catSt').textContent=c.built?`Catalogue: ${c.prints?c.prints.toLocaleString()+' prints':'ready'}`:'Catalogue not built';
+  const b=APP.build||{};
+  if(b.running){$('catSt').textContent=`Reading your game… ${Math.round(b.percent||0)}%`}
+  const n=$('notice');
+  if(c.stale&&!b.running&&!$('upd').classList.contains('show')){$('noticeText').textContent='The game was updated since the catalogue was built. Rebuild it so prints and items match the new version.';n.classList.add('show')}
+  else n.classList.remove('show');
+}
+/* ---------- updates ---------- */
+let UPD=null;
+async function checkUpdate(force){try{UPD=await api('/api/update/check'+(force?'?force=1':''))}catch(e){return}
+  if(!UPD.available||localStorage.getItem('updLater')===UPD.latest)return;
+  $('updText').textContent=`Leonida Studio ${UPD.latest} is out (you have ${UPD.current}).`;
+  $('updGo').textContent=UPD.installable?'Update now':'Download';
+  $('notice').classList.remove('show');$('upd').classList.add('show')}
+$('updNotes').onclick=()=>api('/api/open_url',{url:UPD.page});
+$('updLater').onclick=()=>{localStorage.setItem('updLater',UPD.latest);$('upd').classList.remove('show')};
+$('updGo').onclick=async()=>{
+  if(!UPD.installable){api('/api/open_url',{url:UPD.page});return}
+  const r=await api('/api/update/install',{});if(r.error){alert(r.error);return}
+  $('updating').classList.add('show');
+  const t=setInterval(async()=>{let p;try{p=await api('/api/update/progress')}catch(e){p={stage:'install'}}
+    if(p.error){clearInterval(t);$('updating').classList.remove('show');alert(p.error);return}
+    if(p.stage==='download'&&p.total)$('updMsg').textContent=`Downloading the update… ${Math.round(100*p.done/p.total)}%`;
+    if(p.stage==='install'){clearInterval(t);$('updMsg').textContent='Installing…';setTimeout(()=>window.close(),1000)}},700)};
+window.leonidaCheckUpdate=async()=>{localStorage.removeItem('updLater');await checkUpdate(true);return UPD};
+$('noticeBtn').onclick=async()=>{await api('/api/catalogue/build',{});leonidaOpen('settings','/settings#catalogue')};
+setInterval(refresh,4000);
+setTimeout(async()=>{try{const a=await api('/api/app');if(a.config.check_updates!==false)checkUpdate()}catch(e){}},2500);
+
+/* ---------- setup wizard ---------- */
+let S=0,DET=null,BUILD_TIMER=null;
+const W=$('wizBody');
+function marks(){document.querySelectorAll('.wiz nav .s').forEach(e=>{const i=+e.dataset.s;e.className='s'+(i===S?' on':i<S?' done':'')})}
+async function wiz(step){
+  S=step;marks();APP=await api('/api/app');const C=APP.config;
+  if(S===0){
+    W.innerHTML=`<h1>Your clothes.<br><b>Your prints.</b></h1>
+      <p>Leonida Studio lets you design the prints on Jason's clothes in GTA VI (through VODKA) — logos, text, pictures — and see them on him in the game, live while you play.</p>
+      <div class="card list" style="gap:10px">
+        <div class="row"><span>👕</span><span class="grow">Browse Jason's and Lucia's wardrobes like the in-game shop, with each item's exact 3D model.</span></div>
+        <div class="row"><span>✎</span><span class="grow">Edit any print: images, text, shapes, colours.</span></div>
+        <div class="row"><span>⚡</span><span class="grow">Send it to the game. Live-ready items change while you play.</span></div>
+      </div>
+      <label class="check"><input type="checkbox" id="terms" ${C.accepted_terms?'checked':''}><span>I use Leonida Studio in <b>single player</b> only. Designs with real brand logos stay for my own use and are never sold. Leonida Studio is a fan-made tool, not made or endorsed by Rockstar Games or Take-Two.</span></label>
+      <div class="actions"><button class="primary big" id="go" ${C.accepted_terms?'':'disabled'}>Get started</button></div>`;
+    $('terms').onchange=e=>$('go').disabled=!e.target.checked;
+    $('go').onclick=async()=>{await api('/api/config',{accepted_terms:true});wiz(1)};
+  }
+  if(S===1){
+    W.innerHTML=`<h1>Find your <b>game</b></h1><p>Leonida Studio reads the game's clothing and prints from your own copy of the game. It never changes game files.</p>
+      <div class="card"><div style="font-weight:600;margin-bottom:8px">Game folder</div><div id="games" class="list"><span class="muted">Looking for the game…</span></div>
+        <div class="row" style="margin-top:10px"><button id="browseG">Browse…</button><span class="muted" id="gErr"></span></div></div>
+      <div class="card"><div class="row"><div class="grow"><div style="font-weight:600">VODKA folder</div><div class="path" id="vPath">${C.vodka_dir}</div></div><span id="vOk"></span><button id="browseV">Change…</button></div></div>
+      <div class="actions"><button class="left" id="back">Back</button><button class="primary big" id="next">Continue</button></div>`;
+    const showV=()=>{$('vPath').textContent=APP.config.vodka_dir;$('vOk').innerHTML=APP.vodka_ok?`<span class="pill"><span class="ok">●</span> VISE ${APP.vise_version||''}</span>`:'<span class="pill"><span class="bad">●</span> not found</span>'};
+    showV();
+    $('back').onclick=()=>wiz(0);
+    const pickG=async v=>{const r=await api('/api/config',{game_dir:v});if(r.error){$('gErr').textContent=r.error;return false}$('gErr').textContent='';APP=await api('/api/app');return true};
+    const draw=list=>{const cur=APP.config.game_dir;const all=[...new Set([...(cur?[cur]:[]),...list])];
+      $('games').innerHTML=all.length?all.map(g=>`<label><input type="radio" name="g" value="${g.replace(/"/g,'&quot;')}" ${g===cur?'checked':''}><span class="path grow">${g}</span>${g===cur&&APP.game_ok?'<span class="ok">✓</span>':''}</label>`).join(''):'<span class="muted">Not found automatically. Press Browse and pick the folder that holds the game (it contains the <b>data</b> folder and <b>packs.rpf</b>).</span>';
+      document.querySelectorAll('#games input').forEach(i=>i.onchange=async()=>{await pickG(i.value);draw(list)});
+      if(!cur&&all.length===1)pickG(all[0]).then(()=>draw(list));};
+    if(!DET)DET=await api('/api/setup/detect');draw(DET.games);
+    $('browseG').onclick=async()=>{const r=await api('/api/setup/browse',{title:'Choose the GTA VI game folder',start:APP.config.game_dir});if(r.path&&await pickG(r.path)){DET.games.unshift(r.path);draw(DET.games)}};
+    $('browseV').onclick=async()=>{const r=await api('/api/setup/browse',{title:'Choose the VODKA folder',start:APP.config.vodka_dir});if(r.path){const x=await api('/api/config',{vodka_dir:r.path});if(x.error){alert(x.error);return}APP=await api('/api/app');showV()}};
+    $('next').onclick=()=>{if(!APP.game_ok){$('gErr').textContent='Choose the game folder first.';return}wiz(2)};
+  }
+  if(S===2){
+    const p=APP.plugins;const ok=p.ok;
+    W.innerHTML=`<h1>Connect to <b>VODKA</b></h1>
+      <p>To show your designs in the game, Leonida Studio adds two small plugins to VODKA's VISE:</p>
+      <div class="card list" style="gap:10px">
+        <div class="row"><span class="grow"><b>Live texture loader</b> — VISE's texture plugin with live updates, so changes show while you play.</span><span class="pill">${p['vise-textures.asi']==='installed'?'<span class="ok">●</span> installed':'not yet'}</span></div>
+        <div class="row"><span class="grow"><b>Wardrobe reader</b> — reads which clothes Jason and Lucia own (read-only).</span><span class="pill">${p['leonida-wardrobe.asi']==='installed'?'<span class="ok">●</span> installed':'not yet'}</span></div>
+      </div>
+      <p class="muted">VODKA's own texture plugin is backed up and goes back when you choose <b>Remove from VODKA</b> in Settings. Your VODKA settings are not touched.</p>
+      <div id="pmsg"></div>
+      <div class="actions"><button class="left" id="back">Back</button><button id="skip">${ok?'':'Skip — save designs to a folder only'}</button><button class="primary big" id="inst">${ok?'Continue':'Install plugins'}</button></div>`;
+    if(ok)$('skip').style.display='none';
+    $('back').onclick=()=>wiz(1);
+    $('skip').onclick=async()=>{await api('/api/config',{install_to_vodka:false});wiz(3)};
+    $('inst').onclick=async()=>{if(ok){await api('/api/config',{install_to_vodka:true});return wiz(3)}
+      const r=await api('/api/setup/install_plugins',{});
+      if(r.error){$('pmsg').innerHTML=`<div class="card wn">${r.error}</div>`;return}wiz(3)};
+  }
+  if(S===3){
+    const c=APP.catalogue,b=APP.build||{};
+    W.innerHTML=`<h1>Read your <b>game</b></h1><p>Leonida Studio now reads your game once: every print, every item in Jason's and Lucia's wardrobes and every clothing model. It takes a few minutes and runs at low priority, so you can keep playing.</p>
+      <div class="card"><div class="row" style="margin-bottom:10px"><b class="grow" id="bLabel">${c.built&&!c.stale?'Already done':'Ready to start'}</b><span class="muted" id="bPct"></span></div><div class="bar"><div id="bBar" style="width:${c.built&&!c.stale?100:0}%"></div></div><div class="muted" id="bDetail" style="margin-top:8px">${c.built&&!c.stale?(c.prints?c.prints.toLocaleString()+' prints found.':'The catalogue is in place.'):''}</div></div>
+      <div id="bErr"></div>
+      <div class="actions"><button class="left" id="back">Back</button><button id="again" style="display:${c.built?'':'none'}">Read again</button><button class="primary big" id="next">${c.built&&!c.stale?'Continue':'Start'}</button></div>`;
+    $('back').onclick=()=>wiz(2);
+    const poll=async()=>{const p=await api('/api/catalogue/progress');
+      $('bBar').style.width=(p.percent||0)+'%';$('bLabel').textContent=p.label||'';$('bPct').textContent=Math.round(p.percent||0)+'%';$('bDetail').textContent=p.detail||'';
+      if(p.error){clearInterval(BUILD_TIMER);$('bErr').innerHTML=`<div class="card bad">${p.error}</div>`;$('next').disabled=false;$('next').textContent='Try again';return}
+      if(p.done&&!p.running){clearInterval(BUILD_TIMER);$('next').disabled=false;$('next').textContent='Continue';$('bLabel').textContent='Done';$('next').onclick=()=>wiz(4)}};
+    const start=async()=>{$('bErr').innerHTML='';const r=await api('/api/catalogue/build',{});if(r.error&&!/already/.test(r.error)){$('bErr').innerHTML=`<div class="card bad">${r.error}</div>`;return}
+      $('next').disabled=true;$('again').style.display='none';clearInterval(BUILD_TIMER);BUILD_TIMER=setInterval(poll,1000);poll()};
+    if(b.running){$('next').disabled=true;BUILD_TIMER=setInterval(poll,1000);poll()}
+    $('again').onclick=start;
+    $('next').onclick=()=>{if(c.built&&!c.stale&&!b.running)return wiz(4);start()};
+  }
+  if(S===4){
+    W.innerHTML=`<h1>You're <b>ready</b></h1><p>Start in the wardrobe: pick your character at the top, then something they own, open its print and make it yours. Then press <b>Apply to game</b>.</p>
+      <div class="card list" style="gap:10px">
+        <div class="row"><span class="ok">✓</span><span class="grow">Game: <span class="path">${C.game_dir}</span></span></div>
+        <div class="row"><span class="${APP.plugins.ok?'ok':'wn'}">${APP.plugins.ok?'✓':'!'}</span><span class="grow">${APP.plugins.ok?'Connected to VODKA':'Designs are saved to a folder (connect to VODKA later in Settings)'}</span></div>
+        <div class="row"><span class="ok">✓</span><span class="grow">Catalogue read from your game</span></div>
+      </div>
+      <div class="actions"><button class="left" id="back">Back</button><button id="noTour">Skip the tour</button><button class="primary big" id="tourGo">Show me around</button></div>`;
+    $('back').onclick=()=>wiz(3);
+    const done=async t=>{await api('/api/config',{setup_done:true});$('setup').classList.remove('show');leonidaReloadPages();leonidaOpen('wardrobe');if(t)tour(0)};
+    $('noTour').onclick=async()=>{await api('/api/config',{tour_done:true});done(false)};
+    $('tourGo').onclick=()=>done(true);
+  }
+}
+window.leonidaSetup=function(step){$('setup').classList.add('show');wiz(step||0)};
+
+/* ---------- tour ---------- */
+const TOUR=[
+  {art:'👕',tab:'wardrobe',t:'The wardrobe',x:'Everything Jason or Lucia can wear, sorted like the in-game shop. Owned shows what he has; each card shows the real garment in its colours. Click one to see its exact 3D model.'},
+  {art:'🏷️',tab:'wardrobe',t:'Items with a print',x:'Items tagged “With a print” have a logo slot the game lets us replace. On the item page, press ✎ Edit this print.'},
+  {art:'✎',tab:'editor',t:'The print editor',x:'Add pictures, text and shapes, move and colour them. Colour prints take any colour. Mask prints use the game\'s own colours, and the editor offers the colour version where there is one. 👤 View on Jason shows it on his model.'},
+  {art:'⚡',tab:'editor',t:'Send it to the game',x:'Apply to game sends your print to the game. Items that are live-ready change while you play (leave the shop for a moment); others show after the next game start. Remove mine puts the original back.'},
+  {art:'⚙️',tab:'settings',t:'Settings',x:'Folders, the VODKA connection, rebuilding the catalogue after a game update, and Restore game look to undo everything at once. You can run this tour again from the ? button.'},
+];
+let T=0;
+function spot(tab){const b=document.querySelector(`#tabs button[data-tab="${tab}"]`),s=$('spot');if(!b){s.style.display='none';return}const r=b.getBoundingClientRect();Object.assign(s.style,{display:'block',left:r.left-4+'px',top:r.top-4+'px',width:r.width+8+'px',height:r.height+8+'px'})}
+function tour(i){T=i;const s=TOUR[i];$('tour').classList.add('show');leonidaOpen(s.tab);spot(s.tab);
+  $('tArt').textContent=s.art;$('tTitle').textContent=s.t;$('tText').textContent=s.x;
+  $('tDots').innerHTML=TOUR.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('');
+  $('tBack').style.visibility=i?'visible':'hidden';$('tNext').textContent=i===TOUR.length-1?'Start designing':'Next'}
+async function endTour(){$('tour').classList.remove('show');$('spot').style.display='none';await api('/api/config',{tour_done:true});leonidaOpen('wardrobe')}
+$('tNext').onclick=()=>T<TOUR.length-1?tour(T+1):endTour();
+$('tBack').onclick=()=>T>0&&tour(T-1);
+$('tSkip').onclick=endTour;
+$('helpBtn').onclick=()=>tour(0);
+window.leonidaTour=()=>tour(0);
+window.addEventListener('resize',()=>{if($('tour').classList.contains('show'))spot(TOUR[T].tab)});
+
+/* ---------- start ---------- */
+(async()=>{
+  await refresh();
+  const C=APP.config;
+  const needSetup=!C.setup_done||!APP.game_ok||!APP.catalogue.built;
+  if(needSetup){leonidaSetup(!C.accepted_terms?0:!APP.game_ok?1:APP.catalogue.built?2:2);return}
+  leonidaOpen(localStorage.getItem('leonida.tab')||'wardrobe');
+  if(!C.tour_done)tour(0);
+})();
+</script>
+</body></html>

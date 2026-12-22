@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="theme-color" content="#0b0c10"><link rel="icon" href="/icon.png"><title>Leonida Studio · Jason's wardrobe</title>
+<style>
+:root{--bg:#0d0e12;--panel:#14151b;--panel2:#191a22;--card:#17181f;--line:#24262f;--line2:#30323e;--txt:#eceef4;--dim:#8a8ea2;--faint:#5d6175;--acc:#ff3d8b;--ok:#2bd97a;--warn:#ffb547}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--txt);font:13px/1.45 "Segoe UI Variable","Segoe UI",system-ui,sans-serif;display:grid;grid-template-columns:244px minmax(0,1fr);grid-template-rows:56px minmax(0,1fr);height:100vh;overflow:hidden}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#2a2c37;border-radius:10px;border:3px solid transparent;background-clip:padding-box}
+a{color:inherit;text-decoration:none}
+header{grid-column:1/3;display:flex;align-items:center;gap:18px;padding:0 18px;border-bottom:1px solid var(--line);background:var(--panel)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.3px;font-size:15px}.brand img{width:28px;height:28px;border-radius:7px}.brand b{color:var(--acc);font-weight:800}
+nav.top{display:flex;gap:4px;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:3px}
+nav.top a{padding:5px 14px;border-radius:7px;color:var(--dim);font-weight:500}nav.top a:hover{color:var(--txt)}nav.top a.on{background:var(--line2);color:var(--txt)}
+#status{margin-left:auto;font-size:12px;color:var(--dim);display:flex;align-items:center;gap:7px;padding:5px 12px;border:1px solid var(--line);border-radius:20px;background:var(--panel2)}
+#status .d{width:8px;height:8px;border-radius:50%;background:#444857}#status .d.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+button{background:var(--panel2);color:var(--txt);border:1px solid var(--line2);border-radius:8px;padding:7px 12px;cursor:pointer;font:inherit;transition:background .12s,border-color .12s}
+button:hover{border-color:#464a5a;background:#1f2029}button.primary{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}button.primary:hover{background:#ff5598}
+input[type=text]{background:var(--panel2);color:var(--txt);border:1px solid var(--line2);border-radius:9px;padding:8px 12px;font:inherit;outline:none;width:260px}input[type=text]:focus{border-color:var(--acc)}
+.muted{color:var(--dim);font-size:12px}.warn{color:var(--warn);font-size:12px}
+/* left: shop sections */
+aside{background:var(--panel);border-right:1px solid var(--line);overflow:auto;padding:16px 12px;display:flex;flex-direction:column;gap:2px;min-height:0}
+.sec{font:800 12px/1 "Segoe UI Variable",system-ui;letter-spacing:2px;text-transform:uppercase;color:var(--faint);margin:16px 10px 6px}
+.sec:first-child{margin-top:2px}
+.cat{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-radius:9px;cursor:pointer;color:#cfd2dc;font-size:13.5px;font-weight:500;position:relative}
+.cat:hover{background:var(--panel2)}.cat.on{background:#fff;color:#101116;font-weight:700}.cat.on span{color:#5b5e6b}
+.cat span{color:var(--faint);font-size:11.5px;font-weight:600}
+.credit{margin-top:auto;padding:14px 10px 0;font-size:11px;color:var(--faint);line-height:1.5}
+/* main */
+main{overflow:auto;min-height:0;position:relative}
+.top{position:sticky;top:0;z-index:5;background:linear-gradient(var(--bg) 70%,transparent);padding:20px 28px 14px}
+.crumb{font:800 13px/1 "Segoe UI Variable",system-ui;letter-spacing:2px;text-transform:uppercase;color:var(--faint)}
+h1{margin:4px 0 14px;font:800 34px/1.05 "Segoe UI Variable Display","Segoe UI",system-ui;letter-spacing:.5px;text-transform:uppercase}
+.tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.chips{display:flex;gap:6px}.chip{padding:7px 13px;border-radius:20px;border:1px solid var(--line2);background:var(--panel2);color:var(--dim);cursor:pointer;font-weight:600;font-size:12.5px;user-select:none}
+.chip.on{background:var(--txt);color:#101116;border-color:var(--txt)}
+.spacer{flex:1}
+#prepRow{display:flex;gap:10px;align-items:center}#prepMsg{max-width:420px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;padding:6px 28px 40px}
+.it{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;cursor:pointer;position:relative;transition:transform .14s,border-color .14s,box-shadow .14s}
+.it:hover{transform:translateY(-3px);border-color:#3b3e4d;box-shadow:0 14px 34px #0008}
+.pic{aspect-ratio:1/1.05;background:radial-gradient(120% 90% at 50% 30%,#4a4d58,#2a2c34 70%);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.garm{position:relative;width:88%;height:88%;isolation:isolate}
+.garm img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;filter:brightness(1.55) contrast(1.08)}
+.garm .tint{position:absolute;inset:0;background:var(--c);-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
+.garm.wait .tint{display:none}.garm.wait::after{content:"";position:absolute;inset:18%;border-radius:50%;background:radial-gradient(#ffffff10,transparent 70%);animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.3}}
+.pic .flat{width:78%;height:78%;object-fit:contain}
+.pchip{position:absolute;right:10px;bottom:10px;width:46px;height:46px;border-radius:10px;background:#0009;border:1px solid #ffffff25;padding:3px;backdrop-filter:blur(4px)}.pchip img{width:100%;height:100%;object-fit:contain}
+.info{padding:12px 14px 14px}
+.nm{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub{display:flex;align-items:center;gap:8px;margin-top:7px}
+.sw{display:flex;gap:4px}.sw i{width:14px;height:14px;border-radius:50%;border:1px solid #ffffff40;display:block}.sw i.own{box-shadow:0 0 0 2px var(--card),0 0 0 3px var(--ok)}
+.cnt{color:var(--dim);font-size:11.5px}
+.tags{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:5px;z-index:2;pointer-events:none}
+.tag{font:700 10px/1 system-ui;letter-spacing:.5px;padding:4px 7px;border-radius:6px;background:#000a;color:#fff;text-transform:uppercase}
+.tag.own{background:var(--ok);color:#06140b}.tag.mine{background:var(--acc)}.tag.live{background:#7fd8ff;color:#051218}.tag.np{background:#0008;color:#aab}
+#empty{color:var(--dim);padding:50px;text-align:center;font-size:14px}
+/* item page */
+#page{position:absolute;inset:0;background:var(--bg);z-index:20;display:none;grid-template-columns:minmax(0,1.25fr) minmax(340px,.75fr);min-height:100%}
+#page.on{display:grid}
+.stage3d{position:sticky;top:0;height:calc(100vh - 56px);background:radial-gradient(90% 70% at 50% 35%,#2b2e39,#101116 75%);border-right:1px solid var(--line)}
+.stage3d iframe{width:100%;height:100%;border:0;display:block}
+.ghostb{background:none;border:0;color:var(--dim);padding:0;font-weight:600}.ghostb:hover{color:var(--txt);background:none}
+.side{padding:26px 28px 40px;display:flex;flex-direction:column;gap:18px}
+.side h2{margin:2px 0 0;font:800 28px/1.1 "Segoe UI Variable Display","Segoe UI",system-ui;text-transform:uppercase}
+.vname{font-size:15px;color:#cfd2dc}
+.swatches{display:flex;flex-wrap:wrap;gap:10px}
+.swb{width:44px;height:44px;border-radius:50%;border:2px solid #ffffff30;cursor:pointer;position:relative;padding:0}
+.swb.on{outline:2px solid #fff;outline-offset:3px}.swb .ok{position:absolute;right:-3px;bottom:-3px;width:17px;height:17px;border-radius:50%;background:var(--ok);color:#06140b;font:800 11px/17px system-ui;text-align:center}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.box h3{margin:0 0 12px;font:800 11px/1 system-ui;letter-spacing:1.6px;text-transform:uppercase;color:var(--faint)}
+.pr{display:flex;gap:14px;align-items:center}.pr img{width:96px;height:96px;object-fit:contain;border-radius:12px;background:#2a2c34;flex:none}
+.pr .t{font-weight:600}.btn{display:inline-flex;align-items:center;gap:6px;background:var(--acc);color:#fff;border-radius:9px;padding:9px 14px;font-weight:700;margin-top:10px}.btn:hover{background:#ff5598}
+.owned{font-weight:700;color:var(--ok)}.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:12px;color:var(--dim)}.kv b{color:#cfd2dc;font-weight:500;word-break:break-all}
+</style></head><body>
+<header><div class="brand"><img src="/icon.png" alt=""><span><b>LEONIDA</b> STUDIO</span></div>
+  <nav class="top"><a href="/editor">Print editor</a><a href="/wardrobe" class="on">Wardrobe</a><a href="/3d">3D workshop</a></nav>
+  <div id="status"><span class="d"></span><span>Loading…</span></div></header>
+<aside id="cats"></aside>
+<main id="main">
+  <div class="top">
+    <div class="crumb" id="crumb">Wardrobe</div><h1 id="title">…</h1>
+    <div class="tools">
+      <div class="chips"><span class="chip on" data-f="owned">Owned</span><span class="chip" data-f="all">Whole shop</span></div>
+      <div class="chips"><span class="chip" data-f="print" title="Only items with a print you can replace">With a print</span></div>
+      <input type="text" id="q" placeholder="Search: eris, bomber, red…">
+      <span class="spacer"></span>
+      <div id="prepRow"><span id="prepMsg" class="muted"></span><a href="#" id="unprep" class="muted" style="display:none" title="Deletes the live-ready copies (not your designs). Best with the game closed.">remove live-ready copies</a>
+        <button id="prepAll" title="Puts exact copies of the original prints of the items shown in place (the game looks the same). After the next game start, every change you make to them goes in live, no restart.">⚡ Make these live-ready</button></div>
+    </div>
+  </div>
+  <div id="grid"></div><div id="empty" style="display:none"></div>
+  <section id="page"></section>
+</main>
+<script src="/native.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let W=null,IM={},OWN=new Set(),INST=new Set(),PREP=new Set(),DES={},cat=null,view='owned',printOnly=false,open=null,openVar=null;
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const SECTIONS=[['Tops',['T-Shirts & Tops','Shirts','Sweatshirts','Hoodies','Jackets & Coats','Vests & Gilets']],['Bottoms',['Pants','Shorts']],['Shoes',['Shoes','Socks']],
+  ['Accessories',['Hats & Caps','Helmets','Masks','Glasses','Headphones & Earbuds','Necklaces & Chains','Watches','Bracelets','Rings','Gloves','Bags']],
+  ['Outfits',['Outfits & Uniforms','Body Armor','Coveralls & Unitards','Other']],['Hair & body',['Hairstyles','Hair Color','Facial Hair','Facial Hair & Brow Color','Eyebrows','Chest Hair','Tattoos','Piercings & Earrings','Grills','Nails','Makeup']]];
+// ---------- colours ----------
+const WORDS={black:'#1b1c1f',white:'#ececec',ivory:'#efe9da',cream:'#ece3cc',gray:'#8a8c91',grey:'#8a8c91',charcoal:'#3a3c41',silver:'#b9bcc2',navy:'#1f2a4a',blue:'#3a64b8',teal:'#1f8a8a',turquoise:'#2fb6b0',aqua:'#5ed3d0',green:'#3f7d3a',olive:'#6b6b3a',khaki:'#a39a6b',lime:'#9bd13d',mint:'#9fe0c0',yellow:'#e7c63a',mustard:'#c79a2b',gold:'#c9a23a',orange:'#e57a2b',tangerine:'#f08a2a',red:'#b8312f',burgundy:'#6b1f2b',maroon:'#5e1c24',pink:'#e58bb0',fuchsia:'#d0358f',purple:'#6a3d9a',lavender:'#b7a6dc',brown:'#6b4a33',chocolate:'#4a2f22',tan:'#c4a57a',beige:'#d6c4a3',sand:'#cdb88f',camo:'#5f6448',denim:'#41587a',russet:'#a0522d'};
+function fabricOf(o){if(o.fabric)return o.fabric;const v=(o.var||'').toLowerCase();let best=null,at=1e9;for(const w in WORDS){const i=v.indexOf(w);if(i>=0&&i<at){at=i;best=WORDS[w]}}return best||'#7d8088'}
+function lift(hex){const n=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));const l=.3*n[0]+.59*n[1]+.11*n[2];if(l>=58)return hex;const k=(58-l)/255;return '#'+n.map(v=>Math.round(v+(255-v)*k*.9).toString(16).padStart(2,'0')).join('')}
+// ---------- prints ----------
+const thumb=p=>{const st=`d${p[0]}_${p[1]}`,d=DES[st];return d&&d.thumb&&INST.has(st)?`/designs/thumbs/${st}.webp?t=${d.thumb}`:`/thumbs/${st}.webp?v=2`};
+function hx(h){return [1,3,5].map(i=>parseInt(h.slice(i,i+2),16))}
+function tintCanvas(img,col){const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;const x=c.getContext('2d');x.drawImage(img,0,0);
+  if(!col)return c;const d=x.getImageData(0,0,c.width,c.height),p=d.data,b=hx(col),Z=[b,b.map(v=>v*.72),b.map(v=>Math.min(255,v*1.25+30))];
+  for(let i=0;i<p.length;i+=4){if(!p[i+3])continue;const z=p[i]>127?1:(p[i+2]>127?2:0),k=Math.min(1.3,p[i+1]/128);p[i]=Math.min(255,Z[z][0]*k);p[i+1]=Math.min(255,Z[z][1]*k);p[i+2]=Math.min(255,Z[z][2]*k)}
+  x.putImageData(d,0,0);return c}
+function tint(img){if(img.dataset.done)return;img.dataset.done=1;img.src=tintCanvas(img,img.dataset.col).toDataURL()}
+const pimg=(p,cls='')=>`<img class="${cls}" loading="lazy" src="${thumb(p)}" ${p[2]==='mask'?`data-col="${p[3]||'#e8e8e8'}" onload="tint(this)"`:''}>`;
+// ---------- data ----------
+async function load(){
+  const [w,s]=await Promise.all([fetch('/api/wardrobe').then(r=>r.json()),fetch('/api/state').then(r=>r.json())]);
+  const sig=w.scanned_at+'|'+w.owned.length+'|'+(s.installed||[]).join(',')+'|'+JSON.stringify(s.designs||{})+'|'+(s.prepared||[]).length+'|'+JSON.stringify(s.prep_job||{});
+  if(W&&sig===load.sig)return;load.sig=sig;W=w;OWN=new Set(w.owned);INST=new Set(s.installed||[]);PREP=new Set(s.prepared||[]);DES=s.designs||{};
+  $('unprep').style.display=PREP.size?'':'none';prepMsg(s.prep_job);
+  if(!w.scanned_at&&view==='owned'&&!load.userView)view='all';syncChips();status();
+  if(cat===null||!counts()[cat]){const c=counts();cat=[...SECTIONS.flatMap(s=>s[1]),...Object.keys(c)].find(k=>c[k])||''}
+  cats();grid();if(open)showPage(open,openVar)}
+function status(){const st=$('status');let t,on=false;
+  if(!W.plugin_installed)t='Wardrobe reader plugin not installed';
+  else if(!W.scanned_at)t=`Play as ${W.who_name} once to read what they own`;
+  else{on=Date.now()/1000-W.scanned_at<90;t=`${W.owned.length} items owned · ${on?'live':'read '+ago(W.scanned_at)}`}
+  st.innerHTML=`<span class="d ${on?'on':''}"></span><span>${esc(t)}</span>`;st.title='A small read-only plugin (leonida-wardrobe.asi) writes the list of items in your character\'s wardrobe every few seconds while the game runs. It changes nothing in the game or your save.'}
+function ago(t){const s=Math.max(0,Date.now()/1000-t);return s<90?'just now':s<5400?Math.round(s/60)+' min ago':s<129600?Math.round(s/3600)+' h ago':new Date(t*1000).toLocaleDateString()}
+const forJason=o=>o.g!==(W.who==='lucia'?1:2)||OWN.has(o.h);
+function itemPass(o){if(!forJason(o))return false;if(view==='owned'&&W.scanned_at&&!OWN.has(o.h))return false;if(printOnly&&!o.prints.length)return false;return true}
+function qPass(g){const q=$('q').value.trim().toLowerCase();return !q||q.split(/\s+/).every(w=>(g.name+' '+g.cat+' '+g.vars.map(v=>v.var).join(' ')).toLowerCase().includes(w))}
+// products = items grouped by name (the shop shows one item with its colours)
+function products(c){const m=new Map();for(const o of W.items){if((c&&o.cat!==c)||!forJason(o))continue;const k=o.cat+'|'+(o.name||o.h);let g=m.get(k);if(!g)m.set(k,g={key:k,name:o.name||'(unnamed)',cat:o.cat,vars:[]});g.vars.push(o)}
+  const L=[];for(const g of m.values()){g.vars.sort((a,b)=>OWN.has(b.h)-OWN.has(a.h));const vis=g.vars.filter(itemPass);if(!vis.length||!qPass(g))continue;g.shown=vis;L.push(g)}
+  return L.sort((a,b)=>(b.vars.some(v=>OWN.has(v.h))-a.vars.some(v=>OWN.has(v.h)))||a.name.localeCompare(b.name))}
+function counts(){const n={};const seen=new Set();for(const o of W.items){if(!itemPass(o))continue;const k=o.cat+'|'+(o.name||o.h);if(seen.has(k))continue;seen.add(k);n[o.cat]=(n[o.cat]||0)+1}return n}
+function cats(){const n=counts();let h='';
+  for(const [sec,list] of SECTIONS){const L=list.filter(c=>n[c]);if(!L.length)continue;h+=`<div class="sec">${sec}</div>`+L.map(c=>`<div class="cat ${cat===c?'on':''}" data-c="${esc(c)}">${esc(c)}<span>${n[c]}</span></div>`).join('')}
+  const rest=Object.keys(n).filter(c=>!SECTIONS.some(s=>s[1].includes(c)));if(rest.length)h+=`<div class="sec">More</div>`+rest.map(c=>`<div class="cat ${cat===c?'on':''}" data-c="${esc(c)}">${esc(c)}<span>${n[c]}</span></div>`).join('');
+  h+=`<div class="credit">${esc(W.source||'')}</div>`;$('cats').innerHTML=h}
+$('cats').onclick=e=>{const d=e.target.closest('.cat');if(!d)return;cat=d.dataset.c;closePage();cats();grid();$('main').scrollTop=0};
+const secOf=c=>(SECTIONS.find(s=>s[1].includes(c))||['Wardrobe'])[0];
+const isLive=o=>o.prints.length&&o.prints.every(p=>PREP.has(`d${p[0]}_${p[1]}`)||INST.has(`d${p[0]}_${p[1]}`));
+const isMine=o=>o.prints.some(x=>INST.has(`d${x[0]}_${x[1]}`));
+function garmentPic(o,big){const m=IM[o.h]&&IM[o.h][0],p=o.prints[0];
+  if(!m)return p?pimg(p,'flat'):`<span class="muted">No picture</span>`;
+  const src=`/api/render?archive=${encodeURIComponent(m[0])}&file=${encodeURIComponent(m[1])}`;
+  return `<div class="garm wait" style="--c:${lift(fabricOf(o))}" data-fb="${p?thumb(p):''}"><span class="tint"></span><img loading="lazy" src="${src}" onload="garmOk(this)" onerror="garmErr(this)"></div>`+(p&&!big?`<div class="pchip">${pimg(p)}</div>`:'')}
+function garmOk(img){const g=img.parentNode;g.style.setProperty('--m',`url("${img.src}")`);g.classList.remove('wait')}
+function garmErr(img){const n=+(img.dataset.n||0);if(n<40){img.dataset.n=n+1;setTimeout(()=>{if(img.isConnected)img.src=img.src.replace(/&r=\d+$/,'')+'&r='+(n+1)},3000+Math.random()*1500);return}
+  const g=img.parentNode,fb=g.dataset.fb;g.outerHTML=fb?`<img class="flat" src="${fb}">`:''}
+function grid(){$('crumb').textContent=secOf(cat);$('title').textContent=cat||'Everything';
+  const L=products(cat);
+  $('grid').innerHTML=L.slice(0,400).map(g=>{const o=g.shown[0],own=g.vars.filter(v=>OWN.has(v.h)).length,mine=g.vars.some(isMine),live=!mine&&g.shown.every(isLive);
+    const sw=g.vars.slice(0,8).map(v=>`<i class="${OWN.has(v.h)?'own':''}" style="background:${fabricOf(v)}" title="${esc(v.var)}"></i>`).join('');
+    return `<div class="it" data-k="${esc(g.key)}"><div class="tags">${own?'<span class="tag own">Owned</span>':''}${mine?'<span class="tag mine">Your print</span>':''}${live?'<span class="tag live">Live</span>':''}${!o.prints.length?'<span class="tag np">No print</span>':''}</div>
+      <div class="pic">${garmentPic(o)}</div><div class="info"><div class="nm" title="${esc(g.name)}">${esc(g.name)}</div>
+      <div class="sub"><div class="sw">${sw}</div><span class="cnt">${g.vars.length} colour${g.vars.length>1?'s':''}${own&&view!=='owned'?` · ${own} owned`:''}</span></div></div></div>`}).join('');
+  const e=$('empty');e.style.display=L.length&&L.length<=400?'none':'';
+  e.textContent=!L.length?(view==='owned'&&W.scanned_at?`${W.who_name} owns nothing here. Switch to "Whole shop" to see everything.`:'Nothing matches.'):`Showing 400 of ${L.length}: search to narrow it.`}
+$('grid').onclick=e=>{const d=e.target.closest('.it');if(!d)return;const g=products(cat).find(x=>x.key===d.dataset.k);if(g)showPage(g)};
+// ---------- item page ----------
+function closePage(){open=null;$('page').classList.remove('on');$('page').innerHTML=''}
+function showPage(g,vh){const fresh=products(g.cat).find(x=>x.key===g.key)||g;open=fresh;const o=fresh.vars.find(v=>v.h===vh)||fresh.vars[0];openVar=o.h;
+  const ms=IM[o.h]||[],same=$('page').dataset.k===g.key+'|'+o.h;
+  const others=p=>W.items.filter(x=>x.name!==o.name&&x.prints.some(y=>y[1]===p[1]));
+  let side=`<div><button class="ghostb" id="backBtn">← Back to ${esc(o.cat)}</button><div class="crumb" style="margin-top:14px">${esc(secOf(o.cat))} / ${esc(o.cat)}</div><h2>${esc(fresh.name)}</h2><div class="vname" style="margin-top:6px">${esc(o.var||'')}</div></div>
+    <div class="box"><h3>Colours</h3><div class="swatches">${fresh.vars.map(v=>`<button class="swb ${v.h===o.h?'on':''}" data-h="${v.h}" title="${esc(v.var)}${OWN.has(v.h)?' · owned':''}" style="background:${fabricOf(v)}">${OWN.has(v.h)?'<span class="ok">✓</span>':''}</button>`).join('')}</div>
+      <div style="margin-top:12px">${OWN.has(o.h)?`<span class="owned">✓ ${esc(W.who_name||'Jason')} owns this colour</span>`:W.scanned_at?`<span class="muted">${esc(W.who_name||'Jason')} doesn't own this colour (buy it in a store)</span>`:''}</div></div>`;
+  if(!o.prints.length)side+=`<div class="box"><h3>Print</h3><div class="muted">This item has no print the game lets us replace: its look comes from the fabric alone. Pick an item tagged with a print to put your logo on.</div></div>`;
+  for(const p of o.prints){const ot=others(p),mine=INST.has(`d${p[0]}_${p[1]}`),live=PREP.has(`d${p[0]}_${p[1]}`);
+    side+=`<div class="box"><h3>Print</h3><div class="pr"><img src="${thumb(p)}" style="background:${fabricOf(o)}" ${p[2]==='mask'?`data-col="${p[3]||'#e8e8e8'}" onload="tint(this)"`:''}>
+      <div><div class="t">${p[2]==='mask'?'Colour-zone print':'Full-colour print'}</div><div class="muted">${p[2]==='mask'?'The game paints it with this item\'s colours.':'Your logo keeps its own colours.'}</div>
+      <div class="muted" style="margin-top:4px">${mine?'<b style="color:var(--acc)">Your print is installed</b>':live?'<b style="color:#7fd8ff">Live-ready</b>':'Original print'}</div>
+      <a class="btn" href="/editor?pool=${p[0]}&key=${p[1]}&item=${o.h}">✎ Edit this print</a></div></div>
+      ${ot.length?`<div class="warn" style="margin-top:12px">This print is also used by ${[...new Set(ot.map(x=>x.name))].length} other item(s); your logo shows on them too:</div><div class="muted">${[...new Set(ot.map(x=>x.name))].slice(0,6).map(esc).join(' · ')}${ot.length>6?' …':''}</div>`:''}</div>`}
+  side+=`<div class="box"><h3>Details</h3><div class="kv"><span>Item</span><b>0x${o.h}</b><span>Model</span><b>${ms.length?esc(ms.map(m=>m[1].replace(/\.#dd$/,'')).join(', '))+(APPROX.has(o.h)?' <span style="color:var(--warn)">(similar model: the game data names none)</span>':''):'not found in the game data'}</b>${o.prints.map(p=>`<span>Print</span><b>${p[1]} (pool ${p[0]})</b>`).join('')}</div></div>`;
+  const viewer=ms.length?`/viewer?cat=${encodeURIComponent(o.cat)}${ms.map(([a,f])=>'&m='+encodeURIComponent(a+'|'+f)).join('')}&fab=${encodeURIComponent(fabricOf(o))}${APPROX.has(o.h)?'&approx=1':''}`:'';
+  const pg=$('page');
+  if(same&&pg.classList.contains('on')){pg.querySelector('.side').innerHTML=side;return}
+  pg.dataset.k=g.key+'|'+o.h;
+  pg.innerHTML=`<div class="stage3d">${viewer?`<iframe src="${viewer}" title="3D"></iframe>`:`<div style="height:100%;display:flex;align-items:center;justify-content:center"><div class="pic" style="width:60%;border-radius:20px">${garmentPic(o,1)}</div></div>`}</div><div class="side">${side}</div>`;
+  pg.classList.add('on');$('main').scrollTop=0;prev3d=o}
+let prev3d=null;
+// the 3D view asks for the print to show on the model
+window.leonidaPreview=()=>{const o=prev3d;if(!o||!o.prints.length)return null;const p=o.prints[0],im=document.createElement('img');
+  const c=document.createElement('canvas');c.width=c.height=8;return {canvas:window.__pv&&window.__pv.k===p[1]?window.__pv.c:c,fabric:fabricOf(o)}};
+function loadPreviewPrint(o){if(!o||!o.prints.length)return;const p=o.prints[0],img=new Image();img.onload=()=>{window.__pv={k:p[1],c:tintCanvas(img,p[2]==='mask'?(p[3]||'#e8e8e8'):null)};
+  const f=document.querySelector('#page iframe');if(f&&f.contentWindow&&f.contentWindow.leonidaUpdate)try{f.contentWindow.leonidaUpdate()}catch(e){}};img.src=thumb(p).replace('/thumbs/','/thumbs/')}
+$('page').addEventListener('click',e=>{if(e.target.id==='backBtn'){closePage();return}const s=e.target.closest('.swb');if(s&&open){const o=open.vars.find(v=>v.h===s.dataset.h);$('page').dataset.k='';showPage(open,s.dataset.h);loadPreviewPrint(o)}});
+{const _sp=showPage;showPage=function(g,vh){_sp(g,vh);loadPreviewPrint(prev3d);const f=document.querySelector('#page iframe');if(f)f.addEventListener('load',()=>setTimeout(()=>loadPreviewPrint(prev3d),1500),{once:true})}}
+// ---------- filters ----------
+function syncChips(){for(const c of document.querySelectorAll('.chip')){const f=c.dataset.f;c.classList.toggle('on',f==='print'?printOnly:f===view)}}
+for(const c of document.querySelectorAll('.chip'))c.onclick=()=>{const f=c.dataset.f;if(f==='print')printOnly=!printOnly;else{view=f;load.userView=true}syncChips();closePage();cats();grid()};
+$('q').oninput=()=>{closePage();cats();grid()};
+// ---------- live-ready ----------
+function shownPrints(){const m=new Map();for(const g of products(cat))for(const o of g.shown)for(const p of o.prints)m.set(`d${p[0]}_${p[1]}`,[p[0],p[1]]);return [...m.values()]}
+function prepMsg(j){if(!j)return;if(j.running){$('prepMsg').textContent=`⚡ preparing ${j.done} of ${j.total}…`;setTimeout(load,1500)}
+  else if(j.finished_at&&Date.now()/1000-j.finished_at<120)$('prepMsg').textContent=`⚡ ${j.done-j.skipped} ready`+(j.skipped?` (${j.skipped} could not be read)`:'')+'. Live from the next game start.'}
+$('unprep').onclick=async e=>{e.preventDefault();if(!confirm(`Delete the ${PREP.size} live-ready copies? Your own designs stay. Best with the game closed.`))return;const r=await (await fetch('/api/unprepare',{method:'POST',body:'{}'})).json();$('prepMsg').textContent=`Removed ${r.removed} copies.`;load.sig='';load()};
+$('prepAll').onclick=async()=>{if(!W)return;const prints=shownPrints().filter(p=>!INST.has(`d${p[0]}_${p[1]}`)&&!PREP.has(`d${p[0]}_${p[1]}`));
+  if(!prints.length){$('prepMsg').textContent='Everything shown is already live-ready.';return}
+  const e=await (await fetch('/api/prepare_estimate',{method:'POST',body:JSON.stringify({prints})})).json();const mb=x=>Math.round(x/1048576);
+  if(e.have+e.bytes>e.cap){$('prepMsg').textContent=`Too much: ${e.count} prints, ${mb(e.bytes)} MB (limit ${mb(e.cap)} MB in all). Pick a category or use "Owned".`;return}
+  if(!confirm(`Make ${e.count} print files of "${cat}" live-ready (${mb(e.bytes)} MB in VODKA\\mods\\textures)?\n\nThey are exact copies of the originals, so the game looks the same. The game reads them at start, so start it after this; then changes to these prints go in live.`))return;
+  const r=await (await fetch('/api/prepare',{method:'POST',body:JSON.stringify({prints})})).json();$('prepMsg').textContent=r.error||'⚡ preparing…';setTimeout(load,800)};
+let APPROX=new Set();
+setInterval(()=>{for(const i of document.querySelectorAll('.garm.wait img'))if(i.complete&&i.naturalWidth)garmOk(i)},1000);
+(async()=>{try{IM=await (await fetch('/api/item_models')).json();APPROX=new Set(IM._approx||[])}catch(e){IM={}}await load();setInterval(()=>{if(document.visibilityState==='visible')load()},8000)})();
+</script></body></html>

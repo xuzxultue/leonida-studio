@@ -1,0 +1,37 @@
+# Your own work and your copy of the game's data: never committed
+/designs/
+/catalogue/
+/output/
+/cache/
+/backups/
+/updates/
+/config.json
+/owned_*.json
+/app-window/
+/server.log
+/test-prints/
+
+# Build output and old working folders
+/dist/
+/next/
+/plugin/
+/vise-plugin/
+/vise-scripts/
+/scratch_grid.png
+/README.txt
+/Install live plugin.ps1
+
+# Inside the app folder
+app/venv/
+app/cache/
+app/app-window/
+app/config.json
+app/installed.txt
+app/licenses/
+app/*.log
+__pycache__/
+*.pyc
+*.part
+source/**/target/
+source/**/build/
+/source/research/

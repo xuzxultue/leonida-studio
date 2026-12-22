@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="theme-color" content="#0b0c10"><link rel="icon" href="/icon.png"><title>Leonida Studio</title>
+<style>
+:root{--bg:#0d0e12;--panel:#14151b;--panel2:#191a22;--line:#24262f;--line2:#30323e;--txt:#eceef4;--dim:#8a8ea2;--faint:#5d6175;--acc:#ff3d8b;--acc-s:#ff3d8b22;--ok:#2bd97a;--warn:#ffb547;--r:10px}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--txt);font:13px/1.45 "Segoe UI Variable","Segoe UI",system-ui,sans-serif;display:grid;grid-template-columns:300px minmax(0,1fr) 352px;grid-template-rows:56px minmax(0,1fr);height:100vh;overflow:hidden}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#2a2c37;border-radius:10px;border:3px solid transparent;background-clip:padding-box}::-webkit-scrollbar-thumb:hover{background:#3a3d4b;background-clip:padding-box;border:3px solid transparent}
+a{color:inherit;text-decoration:none}
+/* top bar */
+header{grid-column:1/4;display:flex;align-items:center;gap:18px;padding:0 18px;border-bottom:1px solid var(--line);background:var(--panel)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.3px;font-size:15px}.brand img{width:28px;height:28px;border-radius:7px}.brand b{color:var(--acc);font-weight:800}
+nav.top{display:flex;gap:4px;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:3px}
+nav.top a{padding:5px 14px;border-radius:7px;color:var(--dim);font-weight:500}nav.top a:hover{color:var(--txt)}nav.top a.on{background:var(--line2);color:var(--txt)}
+#badge{margin-left:auto;font-size:12px;color:var(--dim);display:flex;align-items:center;gap:6px;padding:5px 10px;border:1px solid var(--line);border-radius:20px;background:var(--panel2)}
+/* controls */
+button{background:var(--panel2);color:var(--txt);border:1px solid var(--line2);border-radius:8px;padding:6px 11px;cursor:pointer;font:inherit;transition:background .12s,border-color .12s}
+button:hover{border-color:#464a5a;background:#1f2029}button:disabled{opacity:.4;cursor:default}
+button.on,button.primary{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}button.primary:hover{background:#ff5598}
+button.ghost{background:none;border-color:transparent;color:var(--dim)}button.ghost:hover{color:var(--txt);background:var(--panel2)}
+input[type=text],select{background:var(--panel2);color:var(--txt);border:1px solid var(--line2);border-radius:8px;padding:7px 9px;width:100%;font:inherit;outline:none}
+input[type=text]:focus,select:focus{border-color:var(--acc)}
+input[type=range]{accent-color:var(--acc);height:4px}input[type=checkbox]{accent-color:var(--acc);width:15px;height:15px;margin:0}
+input[type=color]{width:34px;height:26px;padding:0;border:1px solid var(--line2);border-radius:7px;background:none;cursor:pointer}
+input[type=color]::-webkit-color-swatch-wrapper{padding:2px}input[type=color]::-webkit-color-swatch{border:0;border-radius:5px}
+.muted{color:var(--dim);font-size:12px}.warn{color:var(--warn);font-size:12px}
+/* left: library */
+aside{background:var(--panel);border-right:1px solid var(--line);overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px;min-height:0}
+.ptitle{font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--faint)}
+.tabs{display:flex;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:3px;gap:3px}.tabs button{flex:1;border:0;background:none;color:var(--dim);padding:5px}.tabs button.on{background:var(--line2);color:var(--txt);font-weight:600}
+.t .cap{position:absolute;left:0;right:0;bottom:0;font-size:9.5px;line-height:1.2;padding:3px 4px;background:linear-gradient(transparent,rgba(8,8,12,.92));color:#e8e8f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.t{background:#7e7f88;border-radius:8px;cursor:pointer;position:relative;aspect-ratio:1;overflow:hidden;outline:1px solid transparent;transition:transform .1s}
+.t:hover{transform:translateY(-1px);outline-color:#ffffff40}
+.t img{width:100%;height:100%;object-fit:contain}.t.sel{outline:2px solid var(--acc);outline-offset:1px}
+.t.prep::before{content:"LIVE";position:absolute;left:4px;top:4px;font:700 8.5px system-ui;letter-spacing:.5px;color:#06140b;background:var(--ok);padding:1px 5px;border-radius:5px;z-index:2}
+.t.mine::after{content:"✎";position:absolute;right:5px;top:3px;color:#fff;background:var(--acc);width:17px;height:17px;border-radius:50%;font-size:10px;display:flex;align-items:center;justify-content:center}
+#more{width:100%}
+/* centre */
+main{display:flex;flex-direction:column;min-height:0;min-width:0;overflow:auto}
+.ctop{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 14px;background:rgba(13,14,18,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.grp{display:flex;gap:2px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:3px}
+.grp button,.grp select{border:0;background:none;padding:5px 10px;border-radius:7px;width:auto}.grp button:hover,.grp select:hover{background:var(--panel2)}
+.grp select{color:var(--txt)}
+#view3dBtn.on{background:var(--acc);color:#fff}
+.spacer{flex:1}
+.canvasArea{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:10px;padding:18px}
+#stageWrap{display:flex;gap:14px;width:100%;justify-content:center;align-items:flex-start;flex-wrap:wrap}
+#stage{position:relative;width:min(66vh,100%);aspect-ratio:1;flex:none;border-radius:14px;overflow:hidden;background:conic-gradient(#6b6c74 25%,#85868f 0 50%,#6b6c74 0 75%,#85868f 0) 0 0/24px 24px;box-shadow:0 0 0 1px var(--line),0 16px 50px #0009}
+#stageWrap.split #stage{width:auto;flex:1 1 340px;max-width:min(66vh,100%)}
+#view3d{display:none;position:relative;flex:1 1 340px;min-width:300px;max-width:min(60vh,100%);aspect-ratio:4/5;border-radius:14px;overflow:hidden;background:radial-gradient(circle at 50% 35%,#272a36,#111218 75%);box-shadow:0 0 0 1px var(--line),0 16px 50px #0009}
+#stageWrap.split #view3d{display:block}#view3d iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#stage canvas{width:100%;height:100%;display:block;cursor:grab}#stage canvas:active{cursor:grabbing}
+#drop{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#ff3d8b44;font-size:20px;font-weight:600;pointer-events:none}
+#info{text-align:center;max-width:900px}
+#mineBar{display:none;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 8px 6px 12px}
+.hint{color:var(--faint);font-size:11.5px;text-align:center;max-width:900px}
+/* right: inspector */
+.right{background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.send{padding:14px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.sendrow{display:flex;gap:8px;align-items:center}.sendrow .primary{flex:1;padding:8px}
+.live{display:flex;align-items:center;gap:8px;color:var(--dim)}.live label{display:flex;gap:7px;align-items:center;cursor:pointer}
+.dot{width:9px;height:9px;border-radius:50%;background:#444857}.dot.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+#gameStatus{font-size:12px;padding:7px 9px;border-radius:8px;background:var(--panel2);border:1px solid var(--line)}
+.itabs{display:flex;gap:2px;padding:8px 14px 0;border-bottom:1px solid var(--line)}
+.itabs button{border:0;border-bottom:2px solid transparent;border-radius:0;background:none;color:var(--dim);padding:8px 12px;font-weight:600}
+.itabs button.on{color:var(--txt);border-bottom-color:var(--acc);background:none}
+.ipanes{flex:1;overflow:auto;min-height:0}.pane{display:none;padding:14px;flex-direction:column;gap:14px}.pane.on{display:flex}
+.card{background:var(--panel2);border:1px solid var(--line);border-radius:var(--r);padding:12px}
+.card h3{margin:0 0 10px;font-size:11px;font-weight:700;letter-spacing:1.1px;text-transform:uppercase;color:var(--faint)}
+.sec{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--faint);margin:14px 0 4px;padding-top:12px;border-top:1px solid var(--line)}
+.row{display:flex;align-items:center;gap:8px;margin:7px 0;flex-wrap:wrap}.row>label:first-child{width:74px;flex:none;color:var(--dim)}.row input[type=range]{flex:1;min-width:60px}
+.row input[type=range].sm{width:64px;flex:none;min-width:0}
+#props label.chk,label.chk{display:flex;align-items:center;gap:6px;width:auto!important;color:var(--dim);cursor:pointer}
+label.row{flex-wrap:nowrap;color:var(--dim);cursor:pointer;gap:9px}
+body.maskmode .colOnly{display:none!important}body:not(.maskmode) .zoneSel{display:none!important}
+#layers{display:flex;flex-direction:column;gap:3px;margin-bottom:4px}
+#layers div{padding:7px 10px;border-radius:8px;cursor:pointer;display:flex;justify-content:space-between;gap:8px;border:1px solid transparent;background:var(--panel)}
+#layers div:hover{border-color:var(--line2)}#layers div.sel{background:var(--acc-s);border-color:#ff3d8b66}
+.tip{font-size:11.5px;color:var(--dim);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;line-height:1.45}
+#shirt{width:100%;max-width:260px;display:block;margin:0 auto;aspect-ratio:1}
+#log{font:11px Consolas,monospace;white-space:pre-wrap;max-height:220px;overflow:auto;color:#9fe3b6}
+</style></head><body>
+<header>
+  <div class="brand"><img src="/icon.png" alt=""><span><b>LEONIDA</b> STUDIO</span></div>
+  <nav class="top"><a href="/editor" class="on">Print editor</a><a href="/wardrobe">Wardrobe</a><a href="/3d">3D workshop</a></nav>
+  <span id="badge">…</span>
+</header>
+
+<aside>
+  <div class="ptitle">Print library</div>
+  <div class="tabs"><button data-k="colour" class="on">Colour</button><button data-k="mask">Masks</button><button data-k="mine">Mine</button></div>
+  <select id="gtype" title="Garments that come with a print you can replace"><option value="">Any garment</option></select>
+  <input type="text" id="q" placeholder="Search item, brand, key or #123">
+  <div class="muted">Colour prints are full pictures. Masks get their colours from the game.</div>
+  <div id="grid"></div><button id="more">Show more</button>
+</aside>
+
+<main>
+  <div class="ctop">
+    <div class="grp"><button id="addImg" title="Add a PNG / JPG logo (or paste / drop one)">＋ Image</button><button id="addText">＋ Text</button><select id="addShape"><option value="">＋ Shape</option><option value="circle">Circle</option><option value="ring">Ring</option><option value="rect">Rectangle</option><option value="round">Rounded box</option><option value="stripe">Stripe</option><option value="star">Star</option><option value="triangle">Triangle</option><option value="shield">Shield</option></select></div>
+    <div class="grp"><button id="undoBtn" title="Undo (Ctrl+Z)">↶</button><button id="redoBtn" title="Redo (Ctrl+Y)">↷</button></div>
+    <div class="grp"><button id="baseBtn" title="Show or hide the game's original print. Hidden = only your layers go to the game">Original: shown</button><button id="clearBtn" title="Start from an empty print">Blank</button><button id="centreBtn" title="Centre the selected layer">⊕ Centre</button></div>
+    <div class="spacer"></div>
+    <div class="grp"><button id="view3dBtn" title="See the design on your character in 3D, side by side">👤 View in 3D</button></div>
+    <div class="grp"><button id="saveD" title="Save the design to a file">Save</button><button id="loadD" title="Open a saved design file">Open</button></div>
+    <input type="file" id="dfile" accept=".json" hidden><input type="file" id="file" accept="image/*" hidden>
+  </div>
+  <div class="canvasArea">
+    <div id="stageWrap">
+      <div id="stage"><canvas id="cv" width="1024" height="1024"></canvas><div id="drop">Drop image</div></div>
+      <div id="view3d"><iframe id="f3d" title="View on Jason"></iframe></div>
+    </div>
+    <div class="muted" id="info">Pick a print on the left.</div>
+    <div id="mineBar"><span class="muted">You have a saved design for this print.</span><button id="loadMine" class="primary">Load my design</button></div>
+    <div class="hint">Drag to move (snaps to centre · Alt = free) · Wheel = size · Arrows = nudge · Del = delete · Ctrl+Z / Ctrl+Y · Paste or drop images</div>
+  </div>
+</main>
+
+<div class="right">
+  <div class="send">
+    <div class="sendrow"><button class="primary" id="apply" disabled>Apply to game</button><button id="undo" disabled title="Put the game's original print back">Remove mine</button></div>
+    <div class="live"><span class="dot" id="liveDot"></span><label><input type="checkbox" id="live"> Live: send every change</label></div>
+    <div id="gameStatus"></div>
+  </div>
+  <div class="itabs"><button class="on" data-p="pDesign">Design</button><button data-p="pLook">Colours</button><button data-p="pGame">Game</button></div>
+  <div class="ipanes">
+    <div class="pane on" id="pDesign">
+      <div class="card"><h3>Layers</h3><div id="layers"></div>
+        <div id="props">
+          <div class="row"><label>Size</label><input type="range" id="scale" min="5" max="300" value="100"></div>
+          <div class="row"><label>Rotate</label><input type="range" id="rot" min="-180" max="180" value="0"></div>
+          <div class="row"><label>Opacity</label><input type="range" id="op" min="0" max="100" value="100"></div>
+          <div class="row" id="textRow"><label>Text</label><input type="text" id="txt"></div>
+          <div class="row" id="colorRow"><label>Colour</label><input type="color" id="col" value="#ffffff"><select id="font" style="flex:1;width:auto"><option>Arial Black</option><option>Impact</option><option>Segoe UI</option><option>Georgia</option><option>Courier New</option></select></div>
+          <div class="row" id="shapeRow"><label>Shape</label><select id="shapeSel" style="flex:1;width:auto"><option value="circle">Circle</option><option value="ring">Ring</option><option value="rect">Rectangle</option><option value="round">Rounded box</option><option value="stripe">Stripe</option><option value="star">Star</option><option value="triangle">Triangle</option><option value="shield">Shield</option></select><label class="chk">Stretch <input type="range" class="sm" id="stretch" min="20" max="500" value="100"></label></div>
+          <div class="row" id="arcRow"><label>Curve</label><input type="range" id="arc" min="-300" max="300" value="0"><span id="arcV" class="muted">straight</span></div>
+          <div id="imgRow">
+            <div class="sec">Image</div>
+            <div class="row colOnly"><label>Colour</label><label class="chk"><input type="checkbox" id="tintOn"> Recolour</label><input type="color" id="tintC" value="#ffffff"><span class="muted">makes the whole logo one colour</span></div>
+            <div class="row"><label>Background</label><button id="bgRemove" title="Makes the background around the logo see-through (the colour at the image's edges)">Remove</button><input type="range" class="sm" id="bgTol" min="8" max="120" value="48" title="How different a colour may be and still count as background"><span class="muted">strength</span></div>
+            <div class="tip zoneOnly">On this print <b>the game paints your logo</b> with the garment's colours, so pick a zone below. For any colour you like, use a <b>colour print</b>.<button id="altBtn" class="primary" style="display:none;margin-top:8px;width:100%"></button></div>
+          </div>
+          <div class="sec zoneOnly">Game colour zone</div>
+          <div class="row zoneOnly"><label>Zone</label><select id="zone" style="flex:1;width:auto"><option value="1">Zone 1 (main colour)</option><option value="2">Zone 2 (accent)</option><option value="3">Zone 3 (third colour)</option><option value="0">Keep the image's own zones</option></select></div>
+          <div class="row zoneOnly"><label>Shading</label><label class="chk"><input type="checkbox" id="shade"> keep light/dark as stitch shading</label></div>
+          <div class="sec">Effects</div>
+          <div class="row"><label>Outline</label><input type="checkbox" id="stOn"><input type="range" class="sm" id="stW" min="1" max="25" value="6" title="Thickness"><input type="color" id="stC" value="#000000" class="colOnly"><select id="stZ" class="zoneSel" style="width:auto"><option value="1">Zone 1</option><option value="2">Zone 2</option><option value="3">Zone 3</option></select></div>
+          <div class="row"><label>Shadow</label><input type="checkbox" id="shOn"><input type="range" class="sm" id="shD" min="0" max="25" value="5" title="Distance"><input type="range" class="sm" id="shB" min="0" max="20" value="3" title="Softness"><input type="color" id="shC" value="#000000" class="colOnly"></div>
+          <div class="sec">Arrange</div>
+          <div class="row"><button id="dup">Duplicate</button><button id="flipX" title="Mirror left-right">⇋</button><button id="flipY" title="Mirror up-down">⇵</button><button id="cH" title="Centre left-right">↔</button><button id="cV" title="Centre up-down">↕</button></div>
+          <div class="row"><button id="up">Move up</button><button id="down">Move down</button><span class="spacer"></span><button id="del" style="color:#ff7a9c">Delete</button></div>
+        </div>
+      </div>
+    </div>
+    <div class="pane" id="pLook">
+      <div class="card" id="onCard" style="display:none"><h3>Preview on item</h3><select id="previewOn"></select><div class="muted" style="margin-top:6px">Uses the item's real fabric and print colour from the game's shop data.</div></div>
+      <div class="card" id="zoneCard" style="display:none"><h3>Colour zones</h3>
+        <div class="muted">The game colours this print per garment colour. Pick preview colours to see how it could look.</div>
+        <div class="row"><label>Zone 1</label><input type="color" id="z1" value="#ffffff"><span class="muted">2</span><input type="color" id="z2" value="#ff8a00"><span class="muted">3</span><input type="color" id="z3" value="#2bd9ff"></div>
+      </div>
+      <div class="card"><h3>Shirt preview</h3>
+        <svg id="shirt" viewBox="0 0 200 200"><defs><clipPath id="body"><path d="M60 30 L85 20 Q100 32 115 20 L140 30 L175 60 L155 80 L145 72 L145 185 L55 185 L55 72 L45 80 L25 60 Z"/></clipPath></defs>
+          <path id="shirtFill" d="M60 30 L85 20 Q100 32 115 20 L140 30 L175 60 L155 80 L145 72 L145 185 L55 185 L55 72 L45 80 L25 60 Z" fill="#20232b" stroke="#000" stroke-width="1.5"/>
+          <image id="shirtDecal" x="62" y="50" width="76" height="76" clip-path="url(#body)"/></svg>
+        <div class="row"><label>Fabric</label><input type="color" id="shirtCol" value="#20232b"></div>
+      </div>
+    </div>
+    <div class="pane" id="pGame">
+      <div class="card"><h3>Sending</h3>
+        <label class="row"><input type="checkbox" id="install"> Install into VODKA (mods/textures)</label>
+        <label class="row"><input type="checkbox" id="autoref"> Re-dress Jason after each change (F8)</label>
+        <label class="row"><input type="checkbox" id="embro" checked> Embroidered logos: rebuild the stitch map</label>
+        <div id="prepBox" style="display:none;margin-top:8px" class="tip"><div id="prepText"></div><button id="prepBtn" style="margin-top:8px">⚡ Make this print live-ready</button></div>
+        <div class="muted" id="where" style="margin-top:8px;word-break:break-all"></div><div class="warn" id="pluginWarn" style="margin-top:4px"></div>
+      </div>
+      <div class="card"><h3>Game log</h3><div id="log" class="muted">…</div></div>
+    </div>
+  </div>
+</div>
+
+<script src="/native.js"></script>
+<script>
+const $=id=>document.getElementById(id);let CAT=[],kind='colour',shown=60,state={installed:[]};
+let target=null,baseImg=null,showBase=true,layers=[],sel=-1;const cv=$('cv'),ctx=cv.getContext('2d');
+
+// ---------- catalogue ----------
+let ITEMS={},WITEMS=null;
+let OWNED=null;async function loadWardrobeItems(){try{const w=await (await fetch('/api/wardrobe')).json();WITEMS=w.items;OWNED=new Set(w.owned||[])}catch(e){WITEMS=[]}}
+function previewChoices(r){if(!WITEMS)return[];return WITEMS.filter(o=>o.prints.some(p=>p[1]===r.key))}
+function fillPreviewOn(r,want){$('stage').style.background='';const L=previewChoices(r),s=$('previewOn');$('onCard').style.display=L.length?'':'none';
+  s.innerHTML='<option value="">(choose an item)</option>'+L.map(o=>`<option value="${o.h}">${(o.name+(o.var?' · '+o.var:'')).replace(/</g,'&lt;')}</option>`).join('');
+  const pickH=want&&L.some(o=>o.h===want)?want:(L.find(o=>OWNED&&OWNED.has(o.h))||L[0]||{}).h;if(pickH){s.value=pickH;applyPreviewOn()}}
+function applyPreviewOn(){const o=WITEMS&&WITEMS.find(x=>x.h===$('previewOn').value);$('stage').style.background=o&&o.fabric?o.fabric:'';if(!o||!target)return;const p=o.prints.find(x=>x[1]===target.key);
+  if(o.fabric){$('shirtCol').value=o.fabric;$('shirtFill').setAttribute('fill',o.fabric)}
+  if(p&&p[3]&&isMask()){$('z1').value=p[3];const b=hexRGB(p[3]);const sh=f=>'#'+b.map(v=>Math.max(0,Math.min(255,Math.round(f(v)))).toString(16).padStart(2,'0')).join('');$('z2').value=sh(v=>v*.72);$('z3').value=sh(v=>v*1.25+30)}
+  render()}
+async function loadCat(){CAT=await (await fetch('/api/catalogue')).json();try{ITEMS=await (await fetch('/api/print_items')).json()}catch(e){}buildTypes();drawGrid();await loadWardrobeItems();
+  const u=new URLSearchParams(location.search),uk=(u.get('key')||'').toUpperCase();
+  if(uk){const row=CAT.find(c=>c.key==uk&&(u.get('pool')==null||c.pool==+u.get('pool')));if(row){if(!$('gtype').value){kind=row.kind;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.k==kind))}$('q').value=row.key;drawGrid();pick(row)}}}
+const names=r=>ITEMS[r.key]||[];
+// garment types, from the shop item names (first match wins)
+const GTYPES=[['tattoo','Tattoos',/\b(outline|shaded|colored)$/i],['shoes','Shoes',/\b(sneakers|slides|shoes|boots|trainers|runners|slip-ons|flip flops|flops|sandals|high tops|low tops|high|low)$/i],['zip','Zip-ups',/\bzip(ped)?\b.*\b(hoodie|jacket|sweatshirt|top|windbreaker|sweater)\b|\b(half|quarter) zip\b/i],
+  ['hoodie','Hoodies',/\bhoodie\b/i],['jacket','Jackets & vests',/\b(jacket|windbreaker|bomber|coat|vest|gilet|parka)\b/i],
+  ['sweat','Sweatshirts & sweaters',/\b(sweatshirt|sweater|jumper|cardigan|pullover)\b/i],['jersey','Jerseys',/\bjersey\b/i],
+  ['tee','T-shirts',/\b(t-shirt|tee)\b/i],['shirt','Shirts & polos',/\b(shirt|polo|blouse)\b/i],
+  ['tank','Tank & crop tops',/\b(tank|crop|cropped|bustier|bra|top|romper|bodysuit)\b/i],['hat','Caps & hats',/\b(cap|hat|beanie|visor|bucket)\b/i],
+  ['legs','Shorts & pants',/\b(shorts|pants|sweatpants|joggers|leggings|jeans|skirt|trousers|cutoffs|cargos)\b/i],
+  ['dress','Dresses & swimwear',/\b(dress|swimsuit|unitard|bikini)\b/i],['acc','Helmets, masks & bandanas',/\b(helmet|mask|bandana|headscarf|shades|gaiter)\b/i],['shoes2','Shoes',/\b(sneakers|slides|shoes|boots|trainers)\b/i]];
+const typeOfName=n=>{const b=n.split(' · ')[0].replace(/^ZIP /,'');for(const [k,,re] of GTYPES)if(re.test(b))return k=='shoes2'?'shoes':k;return 'other'};
+const TYPES={};
+function buildTypes(){for(const [k,v] of Object.entries(ITEMS))TYPES[k]=new Set(v.map(typeOfName));
+  const cnt={};for(const r of CAT){if(r.kind=='normal')continue;for(const x of TYPES[r.key]||[])cnt[x]=(cnt[x]||0)+1}
+  $('gtype').innerHTML='<option value="">Any garment (by print type above)</option>'+['zip','hoodie','jacket','sweat','jersey','tee','shirt','tank','hat','legs','dress','acc','shoes'].map(k=>[k,GTYPES.find(g=>g[0]==k)[1]]).concat([['other','Other'],['tattoo','Tattoos (skin, not clothes)']]).filter(([k])=>cnt[k]).map(([k,l])=>`<option value="${k}">${l} (${cnt[k]})</option>`).join('');
+  const u=new URLSearchParams(location.search).get('type');if(u&&cnt[u])$('gtype').value=u}
+const capOf=r=>{const g=$('gtype').value,n=names(r).filter(x=>!g||typeOfName(x)==g);return n.length?n[0].split(' · ')[0]:''};
+function list(){const q=$('q').value.trim().toUpperCase(),gt=$('gtype').value;
+  if(gt){const ws=q.toLowerCase().split(/\s+/).filter(Boolean);return CAT.filter(r=>r.kind!='normal'&&TYPES[r.key]&&TYPES[r.key].has(gt)&&(!ws.length||r.key.includes(q)||names(r).some(n=>typeOfName(n)==gt&&ws.every(w=>n.toLowerCase().includes(w)))))}
+  const isKey=/^[0-9A-F]{4,16}$/.test(q);
+  if(q&&!isKey&&kind!='mine'){const ws=q.toLowerCase().split(/\s+/);return CAT.filter(r=>r.kind!='normal'&&names(r).some(n=>ws.every(w=>n.toLowerCase().includes(w))))}
+  return CAT.filter(r=>(kind=='mine'?(r.kind!='normal'&&state.installed.includes(`d${r.pool}_${r.key}`)):r.kind==kind)&&(!q||r.key.includes(q)))}
+const stemOf=r=>`d${r.pool}_${r.key}`;
+function myThumb(r){const d=state.designs&&state.designs[stemOf(r)];return d&&d.thumb&&state.installed.includes(stemOf(r))?`/designs/thumbs/${stemOf(r)}.webp?t=${d.thumb}`:''}
+async function loadMine(){if(!target)return;const o=await (await fetch(`/designs/${stemOf(target)}.leonida.json?t=${Date.now()}`)).json();
+  await restore(JSON.stringify({showBase:!!o.showBase,layers:o.layers||[]}));record();$('mineBar').style.display='none'}
+function drawGrid(){const L=list();$('grid').innerHTML=L.slice(0,shown).map(r=>`<div class="t ${target&&target.key==r.key?'sel':''} ${state.installed.includes(`d${r.pool}_${r.key}`)?'mine':''} ${isPrep(r)?'prep':''}" data-i="${CAT.indexOf(r)}" title="${(names(r).slice(0,6).join('\n')||'(no shop item)')+'\n'+r.key+' · '+r.size}"><img loading="lazy" src="${myThumb(r)||'/'+r.thumb+'?v=2'}">${capOf(r)?`<div class="cap">${capOf(r).replace(/</g,'&lt;')}</div>`:''}</div>`).join('');$('more').style.display=L.length>shown?'':'none'}
+$('grid').onclick=e=>{const t=e.target.closest('.t');if(t)pick(CAT[+t.dataset.i])};
+$('gtype').onchange=()=>{shown=60;drawGrid()};
+$('more').onclick=()=>{shown+=60;drawGrid()};
+$('q').oninput=async()=>{shown=60;const v=$('q').value.trim();const m=v.match(/^#?(\d{1,5})$/);
+  if(m&&v.startsWith('#')){const r=await (await fetch('/api/testnum?n='+m[1])).json();if(r.key){const row=CAT.find(c=>c.key==r.key&&c.pool==r.pool);if(row){kind=row.kind;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.k==kind));$('q').value=row.key;drawGrid();pick(row);return}}}
+  drawGrid()};
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');kind=b.dataset.k;shown=60;drawGrid()});
+
+async function pick(r){target=r;const [w,h]=r.size.split('x').map(Number);cv.width=w;cv.height=h;
+  $('info').textContent=`Loading ${r.key}…`;baseImg=await loadImg(`/api/texture?pool=${r.pool}&key=${r.key}`);
+  const nm=names(r);$('info').textContent=`Print ${r.key} · ${r.size} · ${r.fmt} · pool ${r.pool}`+(nm.length?` · used on: ${nm.slice(0,4).join(' | ')}${nm.length>4?` (+${nm.length-4} more)`:''}`:'');$('apply').disabled=false;$('undo').disabled=!state.installed.includes(`d${r.pool}_${r.key}`);drawGrid();render();
+  fillPreviewOn(r,new URLSearchParams(location.search).get('item'));
+  const d=state.designs&&state.designs[stemOf(r)];$('mineBar').style.display='none';
+  if(d&&d.layers){if(!layers.length)await loadMine();else $('mineBar').style.display='flex'}}
+function loadImg(src){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src})}
+
+// ---------- layers ----------
+function addLayer(L){if(L.type==='shape'){L.w=L.w||cv.width/4;L.h=L.h||cv.width/4}layers.push(Object.assign({x:cv.width/2,y:cv.height/2,s:1,r:0,o:1},L));sel=layers.length-1;syncProps();render();changed()}
+$('addImg').onclick=()=>$('file').click();$('file').onchange=e=>{if(e.target.files[0])addFile(e.target.files[0]);e.target.value=''};
+async function addFile(f){const img=await toDataURL(await loadImg(URL.createObjectURL(f)));const s=Math.min(cv.width*.7/img.width,cv.height*.7/img.height);addLayer({type:'img',img,name:f.name,s})}
+$('addText').onclick=()=>addLayer({type:'text',text:'YOUR BRAND',color:'#ffffff',font:'Arial Black',size:cv.width/9,name:'Text'});
+$('baseBtn').onclick=()=>{showBase=!showBase;$('baseBtn').textContent='Original: '+(showBase?'shown':'hidden');render();changed()};
+$('clearBtn').onclick=()=>{showBase=false;layers=[];sel=-1;$('baseBtn').textContent='Original: hidden';syncProps();render();changed()};
+const stage=$('stage');stage.ondragover=e=>{e.preventDefault();$('drop').style.display='flex'};stage.ondragleave=()=>$('drop').style.display='none';
+stage.ondrop=e=>{e.preventDefault();$('drop').style.display='none';if(e.dataTransfer.files[0])addFile(e.dataTransfer.files[0])};
+document.onpaste=e=>{const it=[...e.clipboardData.items].find(i=>i.type.startsWith('image/'));if(it)addFile(it.getAsFile())};
+
+function syncProps(){const L=layers[sel];$('layers').innerHTML=layers.map((l,i)=>`<div class="${i==sel?'sel':''}" data-i="${i}">${l.type=='img'?'🖼':l.type=='shape'?'◆':'𝐓'} ${(l.name||'').slice(0,24)}</div>`).join('')||'<span class="muted">No layers yet</span>';
+  $('props').style.display=L?'':'none';if(!L)return;$('scale').value=Math.round(L.s*100);$('rot').value=L.r;$('op').value=Math.round(L.o*100);
+  document.body.classList.toggle('maskmode',isMask());
+  $('textRow').style.display=L.type=='text'?'':'none';$('colorRow').style.display=L.type=='img'?'none':'';$('font').style.display=L.type=='text'?'':'none';$('col').style.display=isMask()?'none':'';
+  $('arcRow').style.display=L.type=='text'?'':'none';$('shapeRow').style.display=L.type=='shape'?'':'none';$('imgRow').style.display=L.type=='img'?'':'none';
+  $('arc').value=L.arc||0;$('arcV').textContent=L.arc?L.arc+'°':'straight';if(L.type=='shape'){$('shapeSel').value=L.shape;$('stretch').value=Math.round(100*L.w/L.h)}
+  const S=L.stroke||{},H=L.shadow||{};$('stOn').checked=!!S.on;$('stW').value=S.w||6;$('stC').value=S.color||'#000000';$('stZ').value=S.zone||2;
+  $('shOn').checked=!!H.on;$('shD').value=H.dx!=null?Math.round(Math.hypot(H.dx,H.dy)):5;$('shB').value=H.blur??3;$('shC').value=H.color||'#000000';
+  $('tintOn').checked=!!L.tint;if(L.tint)$('tintC').value=L.tint;
+  document.querySelectorAll('.zoneOnly').forEach(e=>e.style.display=isMask()?'':'none');$('zone').value=L.zone===0?0:(L.zone||1);$('shade').checked=!!L.shade;if(L.type=='text'){$('txt').value=L.text;$('font').value=L.font}if(L.type!='img')$('col').value=L.color||'#ffffff'}
+$('layers').onclick=e=>{const d=e.target.closest('[data-i]');if(d){sel=+d.dataset.i;syncProps()}};
+for(const [id,f] of [['scale',v=>l=>l.s=v/100],['rot',v=>l=>l.r=+v],['op',v=>l=>l.o=v/100],['txt',v=>l=>{l.text=v;l.name=v}],['col',v=>l=>l.color=v],['font',v=>l=>l.font=v],['zone',v=>l=>l.zone=+v]])
+  $(id).oninput=e=>{const L=layers[sel];if(!L)return;f(e.target.value)(L);if(id=='txt')syncProps(),$('txt').focus();render();changed()};
+// ---------- effects and arranging ----------
+function edit(fn){const L=layers[sel];if(!L)return;fn(L);syncProps();render();changed()}
+$('arc').oninput=e=>edit(L=>L.arc=+e.target.value);
+const stroke=()=>edit(L=>L.stroke={on:$('stOn').checked,w:+$('stW').value,color:$('stC').value,zone:+$('stZ').value});
+const shadow=()=>edit(L=>{const d=+$('shD').value/Math.SQRT2;L.shadow={on:$('shOn').checked,dx:d,dy:d,blur:+$('shB').value,color:$('shC').value,alpha:.6}});
+for(const id of ['stOn','stW','stC','stZ'])$(id).oninput=stroke;for(const id of ['shOn','shD','shB','shC'])$(id).oninput=shadow;
+$('tintOn').onchange=()=>edit(L=>L.tint=$('tintOn').checked?$('tintC').value:null);$('tintC').oninput=()=>edit(L=>{if($('tintOn').checked)L.tint=$('tintC').value});
+$('shapeSel').onchange=e=>edit(L=>L.shape=e.target.value);
+$('stretch').oninput=e=>edit(L=>{const a=Math.sqrt(L.w*L.h),k=+e.target.value/100;L.w=a*Math.sqrt(k);L.h=a/Math.sqrt(k)});
+$('flipX').onclick=()=>edit(L=>L.flipX=!L.flipX);$('flipY').onclick=()=>edit(L=>L.flipY=!L.flipY);
+$('cH').onclick=()=>edit(L=>L.x=cv.width/2);$('cV').onclick=()=>edit(L=>L.y=cv.height/2);
+$('dup').onclick=()=>{const L=layers[sel];if(!L)return;const c=JSON.parse(JSON.stringify({...L,img:undefined}));c.img=L.img;c.x+=cv.width/25;c.y+=cv.height/25;layers.splice(sel+1,0,c);sel++;syncProps();render();changed()};
+$('addShape').onchange=e=>{const s=e.target.value;e.target.value='';if(!s)return;const a=cv.width/4;addLayer({type:'shape',shape:s,w:s=='stripe'?a*2:a,h:s=='stripe'?a/2:a,color:'#ffffff',name:e.target.options[[...e.target.options].findIndex(o=>o.value==s)].text})};
+// background removal: the colour around the image's edges becomes see-through, from the edges inwards
+$('bgRemove').onclick=async()=>{const L=layers[sel];if(!L||L.type!='img')return;const tol=+$('bgTol').value,img=L.img,w=img.width,h=img.height,c=mk(w,h),x=c.getContext('2d');x.drawImage(img,0,0);
+  const d=x.getImageData(0,0,w,h),p=d.data,cnt=new Map(),add=i=>{if(p[i+3]<30)return;const k=(p[i]>>4)<<8|(p[i+1]>>4)<<4|(p[i+2]>>4);cnt.set(k,(cnt.get(k)||0)+1)};
+  for(let X=0;X<w;X++){add(X*4);add(((h-1)*w+X)*4)}for(let Y=0;Y<h;Y++){add(Y*w*4);add((Y*w+w-1)*4)}
+  if(!cnt.size){$('info').textContent='The edges of this image are already see-through.';return}
+  const k=[...cnt].sort((a,b)=>b[1]-a[1])[0][0];let sr=0,sg=0,sb=0,n=0;
+  const near=i=>p[i+3]>=30&&((p[i]>>4)<<8|(p[i+1]>>4)<<4|(p[i+2]>>4))==k;
+  for(let X=0;X<w;X++)for(const i of [X*4,((h-1)*w+X)*4])if(near(i)){sr+=p[i];sg+=p[i+1];sb+=p[i+2];n++}
+  for(let Y=0;Y<h;Y++)for(const i of [Y*w*4,(Y*w+w-1)*4])if(near(i)){sr+=p[i];sg+=p[i+1];sb+=p[i+2];n++}
+  const R=sr/n,G=sg/n,B=sb/n,dist=i=>Math.sqrt(((p[i]-R)**2*3+(p[i+1]-G)**2*4+(p[i+2]-B)**2*2)/9),soft=tol*1.6;
+  const seen=new Uint8Array(w*h),q=new Int32Array(w*h);let qh=0,qt=0;const push=j=>{if(!seen[j]&&(p[j*4+3]<30||dist(j*4)<=soft)){seen[j]=1;q[qt++]=j}};
+  for(let X=0;X<w;X++){push(X);push((h-1)*w+X)}for(let Y=0;Y<h;Y++){push(Y*w);push(Y*w+w-1)}
+  while(qh<qt){const j=q[qh++],X=j%w,Y=(j-X)/w,i=j*4;const dd=dist(i);p[i+3]=dd<=tol?0:Math.round(p[i+3]*Math.min(1,(dd-tol)/(soft-tol)));
+    if(X>0)push(j-1);if(X<w-1)push(j+1);if(Y>0)push(j-w);if(Y<h-1)push(j+w)}
+  x.putImageData(d,0,0);L.img=await loadImg(c.toDataURL('image/png'));$('info').textContent=`Background removed (${Math.round(100*qt/(w*h))}% of the image). Not right? Ctrl+Z, change the slider next to the button, try again.`;render();changed()};
+$('shade').onchange=e=>{const L=layers[sel];if(L){L.shade=e.target.checked;render();changed()}};
+$('del').onclick=()=>{layers.splice(sel,1);sel=Math.min(sel,layers.length-1);syncProps();render();changed()};
+$('up').onclick=()=>{if(sel<layers.length-1){[layers[sel],layers[sel+1]]=[layers[sel+1],layers[sel]];sel++;syncProps();render();changed()}};
+$('down').onclick=()=>{if(sel>0){[layers[sel],layers[sel-1]]=[layers[sel-1],layers[sel]];sel--;syncProps();render();changed()}};
+
+// drag + wheel on canvas
+let drag=null;const toC=e=>{const b=cv.getBoundingClientRect();return [(e.clientX-b.left)*cv.width/b.width,(e.clientY-b.top)*cv.height/b.height]};
+cv.onpointerdown=e=>{const [x,y]=toC(e);for(let i=layers.length-1;i>=0;i--){if(hit(layers[i],x,y)){sel=i;syncProps();break}}const L=layers[sel];if(L){drag={dx:x-L.x,dy:y-L.y};cv.setPointerCapture(e.pointerId)}};
+cv.onpointermove=e=>{if(!drag)return;const [x,y]=toC(e),L=layers[sel];L.x=x-drag.dx;L.y=y-drag.dy;guides=[];
+  if(!e.altKey){const t=cv.width*.012,xs=[cv.width/2,...layers.filter(o=>o!==L).map(o=>o.x)],ys=[cv.height/2,...layers.filter(o=>o!==L).map(o=>o.y)];
+    const sx=xs.find(v=>Math.abs(L.x-v)<t),sy=ys.find(v=>Math.abs(L.y-v)<t);if(sx!=null){L.x=sx;guides.push(['x',sx])}if(sy!=null){L.y=sy;guides.push(['y',sy])}}
+  render()};
+cv.onpointerup=()=>{if(drag){drag=null;guides=[];render();changed()}};
+cv.onwheel=e=>{const L=layers[sel];if(!L)return;e.preventDefault();L.s=Math.max(.05,L.s*(e.deltaY<0?1.06:1/1.06));syncProps();render();changed()};
+// ---------- layers are drawn once at their own resolution, with their effects, and cached ----------
+const isMask=()=>!!(target&&target.kind=='mask');
+const ZONE_RB=[[0,0],[255,0],[0,255]];
+const zcol=(z,g=128)=>{const [r,b]=ZONE_RB[Math.max(1,z||1)-1];return `rgb(${r},${g},${b})`};
+const IMGID=new WeakMap();let imgSeq=0;const imgId=i=>{if(!i)return 0;if(!IMGID.has(i))IMGID.set(i,++imgSeq);return IMGID.get(i)};
+const CC=new Map();const meas=document.createElement('canvas').getContext('2d');
+const mk=(w,h)=>{w=Math.max(1,w||0);h=Math.max(1,h||0);const c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(w));c.height=Math.max(1,Math.ceil(h));return c};
+function silhouette(src,color){const c=mk(src.width,src.height),x=c.getContext('2d');x.drawImage(src,0,0);x.globalCompositeOperation='source-in';x.fillStyle=color;x.fillRect(0,0,c.width,c.height);return c}
+const SHAPES={circle:(x,w,h)=>{x.beginPath();x.ellipse(w/2,h/2,w/2,h/2,0,0,7);x.fill()},rect:(x,w,h)=>x.fillRect(0,0,w,h),
+  round:(x,w,h)=>{x.beginPath();x.roundRect(0,0,w,h,Math.min(w,h)*.22);x.fill()},
+  star:(x,w,h)=>{x.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?.4:1;x.lineTo(w/2+Math.cos(a)*w/2*r,h/2+Math.sin(a)*h/2*r*1.05+h*.03)}x.closePath();x.fill()},
+  triangle:(x,w,h)=>{x.beginPath();x.moveTo(w/2,0);x.lineTo(w,h);x.lineTo(0,h);x.closePath();x.fill()},
+  stripe:(x,w,h)=>x.fillRect(0,h*.35,w,h*.3),ring:(x,w,h)=>{x.beginPath();x.ellipse(w/2,h/2,w/2,h/2,0,0,7);x.ellipse(w/2,h/2,w*.36,h*.36,0,0,7);x.fill('evenodd')},
+  shield:(x,w,h)=>{x.beginPath();x.moveTo(0,0);x.lineTo(w,0);x.lineTo(w,h*.55);x.quadraticCurveTo(w,h*.85,w/2,h);x.quadraticCurveTo(0,h*.85,0,h*.55);x.closePath();x.fill()}};
+function fillOf(L){return isMask()?zcol(L.zone,128):(L.color||'#ffffff')}
+// the layer itself (no effects) at q pixels per layer unit -> {c, bw, bh} (bw, bh in layer units)
+function body(L,q){
+  if(L.type=='img'){const w=L.img.width,h=L.img.height,c=mk(w*q,h*q),x=c.getContext('2d');x.drawImage(L.img,0,0,c.width,c.height);
+    if(isMask()&&L.zone!==0){const d=x.getImageData(0,0,c.width,c.height),p=d.data,[zr,zb]=ZONE_RB[Math.max(1,L.zone||1)-1];
+      for(let i=0;i<p.length;i+=4){if(!p[i+3])continue;const lum=p[i]*.3+p[i+1]*.59+p[i+2]*.11;p[i]=zr;p[i+2]=zb;p[i+1]=L.shade?Math.round(48+80*lum/255):128}x.putImageData(d,0,0)}
+    else if(!isMask()&&L.tint)return {c:silhouette(c,L.tint),bw:w,bh:h};
+    return {c,bw:w,bh:h}}
+  if(L.type=='shape'){const w=L.w,h=L.h,c=mk(w*q,h*q),x=c.getContext('2d');x.fillStyle=fillOf(L);(SHAPES[L.shape]||SHAPES.rect)(x,c.width,c.height);return {c,bw:w,bh:h}}
+  // text
+  const fs=L.size*q;meas.font=`${fs}px "${L.font}"`;const txt=L.text||' ';
+  if(!L.arc){const w=Math.max(1,meas.measureText(txt).width),h=fs*1.25,c=mk(w,h),x=c.getContext('2d');x.font=meas.font;x.fillStyle=fillOf(L);x.textBaseline='middle';x.fillText(txt,0,h/2);return {c,bw:w/q,bh:h/q}}
+  const ch=[...txt],ws=ch.map(t=>meas.measureText(t).width),tot=ws.reduce((a,b)=>a+b,0),A=Math.max(-340,Math.min(340,L.arc))*Math.PI/180,R=tot/Math.abs(A),s=Math.sign(A);
+  let cum=0;const G=ch.map((t,i)=>{const th=(-tot/2+cum+ws[i]/2)/R;cum+=ws[i];return {t,w:ws[i],x:R*Math.sin(th),y:-s*R*Math.cos(th),r:s*th}});
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const g of G)for(const [px,py] of [[-g.w/2,-.85*fs],[g.w/2,-.85*fs],[-g.w/2,.25*fs],[g.w/2,.25*fs]]){const X=g.x+px*Math.cos(g.r)-py*Math.sin(g.r),Y=g.y+px*Math.sin(g.r)+py*Math.cos(g.r);x0=Math.min(x0,X);x1=Math.max(x1,X);y0=Math.min(y0,Y);y1=Math.max(y1,Y)}
+  const c=mk(x1-x0+2,y1-y0+2),x=c.getContext('2d');x.font=meas.font;x.fillStyle=fillOf(L);x.textBaseline='alphabetic';
+  for(const g of G){x.save();x.translate(g.x-x0+1,g.y-y0+1);x.rotate(g.r);x.fillText(g.t,-g.w/2,0);x.restore()}
+  return {c,bw:c.width/q,bh:c.height/q}}
+const unit=(L,b)=>Math.max(b.bw,b.bh)/100; // effect sizes are % of the layer's size
+function content(L,q){
+  const key=JSON.stringify([L.type,L.text,L.font,L.size,L.color,imgId(L.img),L.shape,L.w,L.h,L.zone,L.shade,L.tint,L.arc,L.flipX,L.flipY,L.stroke,L.shadow,isMask(),q]);
+  let C=CC.get(key);if(C)return C;
+  const b=body(L,q),u=unit(L,b)*q,st=L.stroke&&L.stroke.on?L.stroke.w*u:0,sh=L.shadow&&L.shadow.on?L.shadow:null,
+    pad=Math.ceil(st+(sh?(Math.hypot(sh.dx,sh.dy)+sh.blur*2)*u:0))+2,c=mk(b.c.width+2*pad,b.c.height+2*pad),x=c.getContext('2d');
+  let core=b.c;
+  if(L.flipX||L.flipY){const f=mk(core.width,core.height),fx=f.getContext('2d');fx.translate(L.flipX?f.width:0,L.flipY?f.height:0);fx.scale(L.flipX?-1:1,L.flipY?-1:1);fx.drawImage(core,0,0);core=f}
+  let outl=null;if(st>0){outl=mk(c.width,c.height);const ox=outl.getContext('2d'),sil=silhouette(core,isMask()?zcol(L.stroke.zone||2):L.stroke.color);
+    for(const rr of [1,.66,.33])for(let i=0;i<32;i++){const a=i*Math.PI/16;ox.drawImage(sil,pad+Math.cos(a)*st*rr,pad+Math.sin(a)*st*rr)}ox.drawImage(core,pad,pad)}
+  if(sh){const src=outl||(()=>{const t=mk(c.width,c.height);t.getContext('2d').drawImage(core,pad,pad);return t})(),s2=silhouette(src,isMask()?zcol(L.zone,40):sh.color);
+    x.save();x.globalAlpha=sh.alpha??.6;if(sh.blur>0)x.filter=`blur(${sh.blur*u}px)`;x.drawImage(s2,sh.dx*u,sh.dy*u);x.restore()}
+  if(outl)x.drawImage(outl,0,0);else x.drawImage(core,pad,pad);
+  C={c,ax:pad+core.width/2,ay:pad+core.height/2,bw:b.bw,bh:b.bh,q};
+  if(CC.size>60)CC.delete(CC.keys().next().value);CC.set(key,C);return C}
+function quant(L,want){let q=Math.pow(2,Math.round(Math.log2(Math.max(want,1e-3))*4)/4);const base=L.type=='img'?Math.max(L.img.width,L.img.height):L.type=='shape'?Math.max(L.w,L.h):L.size*Math.max(3,(L.text||'').length*.7);return Math.min(q,4096/Math.max(1,base))}
+function layerContent(L,W,H){return content(L,quant(L,L.s*Math.max(W/cv.width,H/cv.height)))}
+function size(L){const C=layerContent(L,cv.width,cv.height);return [C.bw*L.s,C.bh*L.s]}
+function hit(L,x,y){const [w,h]=size(L);const a=-L.r*Math.PI/180,dx=x-L.x,dy=y-L.y,rx=dx*Math.cos(a)-dy*Math.sin(a),ry=dx*Math.sin(a)+dy*Math.cos(a);return Math.abs(rx)<w/2&&Math.abs(ry)<h/2}
+function drawLayer(x,L,W,H){const C=layerContent(L,W,H),f=L.s/C.q;x.save();x.scale(W/cv.width,H/cv.height);x.translate(L.x,L.y);x.rotate(L.r*Math.PI/180);x.globalAlpha=L.o;
+  x.drawImage(C.c,-C.ax*f,-C.ay*f,C.c.width*f,C.c.height*f);x.restore()}
+function composeEncoded(W,H){const c=mk(W,H),x=c.getContext('2d');if(showBase&&baseImg)x.drawImage(baseImg,0,0,W,H);for(const L of layers)drawLayer(x,L,W,H);return c}
+function hexRGB(h){return [1,3,5].map(i=>parseInt(h.slice(i,i+2),16))}
+function maskPreview(enc){const x=enc.getContext('2d'),d=x.getImageData(0,0,enc.width,enc.height),p=d.data;const Z=[hexRGB($('z1').value),hexRGB($('z2').value),hexRGB($('z3').value)];
+  for(let i=0;i<p.length;i+=4){if(!p[i+3])continue;const z=p[i]>127?1:(p[i+2]>127?2:0),k=Math.min(1.25,p[i+1]/128);p[i]=Math.min(255,Z[z][0]*k);p[i+1]=Math.min(255,Z[z][1]*k);p[i+2]=Math.min(255,Z[z][2]*k)}
+  x.putImageData(d,0,0);return enc}
+let guides=[];
+function render(withSel=true){ctx.clearRect(0,0,cv.width,cv.height);let enc=composeEncoded(cv.width,cv.height);if(isMask())enc=maskPreview(enc);ctx.drawImage(enc,0,0);
+  const L=layers[sel];if(withSel&&L){const [w,h]=size(L);ctx.save();ctx.translate(L.x,L.y);ctx.rotate(L.r*Math.PI/180);ctx.strokeStyle='#ff3d8b';ctx.lineWidth=Math.max(2,cv.width/300);ctx.setLineDash([cv.width/60,cv.width/90]);ctx.strokeRect(-w/2,-h/2,w,h);ctx.restore()}
+  if(withSel&&guides.length){ctx.save();ctx.strokeStyle='#2bd9ff';ctx.lineWidth=Math.max(1.5,cv.width/400);ctx.setLineDash([]);for(const [k,v] of guides){ctx.beginPath();if(k=='x'){ctx.moveTo(v,0);ctx.lineTo(v,cv.height)}else{ctx.moveTo(0,v);ctx.lineTo(cv.width,v)}ctx.stroke()}ctx.restore()}
+  $('zoneCard').style.display=isMask()?'':'none';document.body.classList.toggle('maskmode',isMask());
+  $('shirtDecal').setAttribute('href',exportPNG(true))}
+function exportPNG(preview){if(preview){let e=composeEncoded(256,256);if(isMask())e=maskPreview(e);return e.toDataURL()}
+  return composeEncoded(cv.width,cv.height).toDataURL('image/png')}
+for(const z of ['z1','z2','z3'])$(z).oninput=()=>render();
+$('shirtCol').oninput=e=>$('shirtFill').setAttribute('fill',e.target.value);
+
+// ---------- undo / redo ----------
+let hist=[],fut=[];const snap=()=>JSON.stringify({showBase,layers:layers.map(l=>({...l,img:undefined,src:l.img?l.img.src:undefined}))});
+let lastSnap=null;function record(){const s=snap();if(s===lastSnap)return;if(lastSnap!==null){hist.push(lastSnap);if(hist.length>100)hist.shift();fut=[]}lastSnap=s}
+async function restore(s){const o=JSON.parse(s);showBase=o.showBase;layers=await Promise.all(o.layers.map(async l=>l.src?{...l,img:await loadImg(l.src)}:l));sel=Math.min(sel,layers.length-1);
+  $('baseBtn').textContent='Original: '+(showBase?'shown':'hidden');lastSnap=s;syncProps();render();changed(true)}
+$('undoBtn').onclick=()=>{if(hist.length){fut.push(lastSnap);restore(hist.pop())}};$('redoBtn').onclick=()=>{if(fut.length){hist.push(lastSnap);restore(fut.pop())}};
+$('centreBtn').onclick=()=>{const L=layers[sel];if(L){L.x=cv.width/2;L.y=cv.height/2;render();changed()}};
+document.addEventListener('keydown',e=>{if(e.target.tagName=='INPUT'||e.target.tagName=='SELECT')return;
+  if(e.ctrlKey&&e.key.toLowerCase()=='z'){e.preventDefault();$('undoBtn').click();return}if(e.ctrlKey&&e.key.toLowerCase()=='y'){e.preventDefault();$('redoBtn').click();return}
+  const L=layers[sel];if(!L)return;const st=(e.shiftKey?10:1)*cv.width/512;const mv={ArrowLeft:[-st,0],ArrowRight:[st,0],ArrowUp:[0,-st],ArrowDown:[0,st]}[e.key];
+  if(mv){e.preventDefault();L.x+=mv[0];L.y+=mv[1];render();changed()}else if(e.key=='Delete'){$('del').click()}});
+// ---------- save / open a design ----------
+$('saveD').onclick=()=>{const blob=new Blob([JSON.stringify({app:'leonida-studio',version:1,target,showBase:showBase,layers:JSON.parse(snap()).layers})],{type:'application/json'});
+  const a=document.createElement('a');a.download=(target?target.key:'design')+'.leonida.json';a.href=URL.createObjectURL(blob);a.click()};
+$('loadMine').onclick=loadMine;$('previewOn').onchange=applyPreviewOn;
+$('loadD').onclick=()=>$('dfile').click();
+$('dfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const o=JSON.parse(await f.text());if(o.target){const row=CAT.find(c=>c.key==o.target.key&&c.pool==o.target.pool);if(row)await pick(row)}
+  await restore(JSON.stringify({showBase:o.showBase,layers:o.layers}))};
+// keep image layers as data URLs so designs can be saved and undone
+async function toDataURL(img){const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;c.getContext('2d').drawImage(img,0,0);return loadImg(c.toDataURL('image/png'))}
+
+// ---------- send to game ----------
+let timer=null,busy=false,again=false;
+function changed(fromHistory){if(!fromHistory)record();if(!$('live').checked||!target)return;clearTimeout(timer);timer=setTimeout(send,450)}
+async function send(){if(!target)return;if(busy){again=true;return}busy=true;$('liveDot').classList.add('on');
+  try{const r=await (await fetch('/api/apply',{method:'POST',body:JSON.stringify({pool:target.pool,key:target.key,png:exportPNG(false),embroidery:$('embro').checked,design:JSON.parse(snap())})})).json();
+    $('info').textContent=r.error?('Error: '+r.error):`Sent ${target.key}: ${r.width}x${r.height} ${r.format}, ${(r.bytes/1024)|0} KB in ${r.ms} ms`+
+      ((r.normals||[]).length?` · stitch bump map rebuilt`+(r.normals.some(x=>x.shared_with)?` (note: it is shared with ${Math.max(...r.normals.map(x=>x.shared_with))} other print(s), they get your stitches too)`:''):'');await refresh()}
+  finally{busy=false;setTimeout(()=>$('liveDot').classList.remove('on'),300);if(again){again=false;send()}}}
+$('apply').onclick=send;$('live').onchange=()=>{if($('live').checked)send()};
+$('undo').onclick=async()=>{if(!target)return;await fetch('/api/remove',{method:'POST',body:JSON.stringify({pool:target.pool,key:target.key})});await refresh();$('undo').disabled=true;drawGrid()};
+$('autoref').onchange=async e=>{await fetch('/api/config',{method:'POST',body:JSON.stringify({auto_refresh:e.target.checked})});refresh()};
+$('install').onchange=async e=>{await fetch('/api/config',{method:'POST',body:JSON.stringify({install_to_vodka:e.target.checked})});refresh()};
+function isPrep(r){return r&&(state.prepared||[]).includes(stemOf(r))}
+function drawPrep(){const b=$('prepBox');if(!target||!state.config||!state.config.install_to_vodka||!state.live_plugin){b.style.display='none';return}
+  const mine=state.installed.includes(stemOf(target)),j=state.prep_job||{};b.style.display=mine?'none':'';
+  if(j.running){$('prepText').textContent=`⚡ Preparing… ${j.done} of ${j.total}`;$('prepBtn').style.display='none';return}
+  if(isPrep(target)){$('prepText').innerHTML='⚡ <b style="color:#2bd97a">Live-ready.</b> A copy of the original is in place (the game looks the same). If the game was started after it was prepared, your changes go in live, no restart.';$('prepBtn').style.display='none'}
+  else{$('prepText').innerHTML='New prints need one game restart. <b>Make it live-ready now</b> (puts an exact copy of the original in place, the game looks the same); after the next game start, every change to it goes in live.';$('prepBtn').style.display=''}}
+$('prepBtn').onclick=async()=>{if(!target)return;const r=await (await fetch('/api/prepare',{method:'POST',body:JSON.stringify({prints:[[target.pool,target.key]]})})).json();if(r.error){$('prepText').textContent=r.error;return}await refresh();drawGrid()};
+async function refresh(){state=await (await fetch('/api/state'+(target?`?key=${target.key}`:''))).json();
+  const GS={shown:['#2bd97a','✓ In the game: it loaded your latest version.'],
+    waiting:['#ffb02b','⏳ Sent to the game. To see it, make the game reload it: in a shop pick another colour of the item and switch back, or change outfit.'],
+    startup:['#2bd97a','✓ Loaded when the game started.'],restart:['#ff5c5c','↻ New print: restart the game once to load it (after that, changes go in live).'],unknown:['#9a9aab','']};
+  if(isPrep(target)&&['startup','shown','waiting'].includes(state.print_status))state.print_status='ready';
+  GS.ready=['#2bd97a','⚡ Live-ready: it was in place when the game started, so changes go in live.'];
+  const g=GS[state.print_status]||GS.unknown;$('gameStatus').style.color=g[0];$('gameStatus').textContent=target&&(state.installed.includes(stemOf(target))||state.print_status==='ready')?g[1]:'';drawPrep();$('gameStatus').style.display=$('gameStatus').textContent?'':'none';$('install').checked=state.config.install_to_vodka;$('autoref').checked=state.config.auto_refresh;
+  $('where').textContent='Files go to: '+state.out_dir;$('badge').textContent=state.live_plugin?'● live plugin installed':(state.plugin_found?'vise-textures (no live reload)':'vise-textures not found');
+  $('pluginWarn').textContent=state.config.install_to_vodka?(state.live_plugin?'Live: works for prints that were in place when the game started (yours, or ones made live-ready). Any other print needs one game restart.':'The installed vise-textures has no live reload: changes show after a game restart.'):'Not installing into VODKA (safe mode). Turn on "Install into VODKA" to use it in the game.';
+  $('log').textContent=(state.log||[]).map(l=>l.replace(/^.*\[vise-textures\] ?/,'').replace(/^.*leonida:/,'script:')).slice(-14).join('\n')||'No vise-textures lines yet.';if(target)$('undo').disabled=!state.installed.includes(`d${target.pool}_${target.key}`)}
+
+// ---------- inspector tabs ----------
+for(const b of document.querySelectorAll('.itabs button'))b.onclick=()=>{for(const x of document.querySelectorAll('.itabs button'))x.classList.toggle('on',x===b);
+  for(const p of document.querySelectorAll('.pane'))p.classList.toggle('on',p.id===b.dataset.p)};
+// ---------- View on Jason (3D, side by side) ----------
+const CAT3D=[
+  [/zip ?neck|half ?zip|quarter ?zip|1\/4 zip/i,'sweatshirtzipneck'],[/turtle ?neck|mock ?neck/i,'sweatshirtturtleneck'],[/v-?neck (sweat|sweater|jumper)/i,'sweatshirtvneck'],
+  [/windbreaker|track (jacket|top)|anorak/i,'jackettrack,jacketcoaching,jacketblouson'],[/coach(ing)? jacket/i,'jacketcoaching'],[/bomber/i,'jacketbomber'],[/baseball jacket|varsity|letterman/i,'jacketbaseball'],
+  [/racer|racing jacket/i,'jacketracer'],[/biker/i,'jacketbiker'],[/trucker|denim jacket/i,'jacketdenim'],[/harrington/i,'jacketharrington'],[/chore/i,'jacketchore'],[/blazer|suit jacket/i,'jacketblazer,jacketsuit'],
+  [/shacket|overshirt/i,'jacketshacket'],[/field jacket|jungle jacket|army jacket/i,'jacketfield'],[/blouson/i,'jacketblouson'],[/rain ?coat/i,'coatrain'],[/gilet|vest|bodywarmer/i,'giletcasual,giletpadded'],
+  [/zip(ped)?[- ]?(up )?hoodie|zip hoodie/i,'hoodiezip'],[/hoodie/i,'hoodiepullover'],[/sweatshirt|sweater|crew ?neck|jumper|cardigan/i,'sweatshirtcrewneck'],
+  [/jacket|coat/i,'jacketbomber,jackettrack'],
+  [/polo/i,'tshirtpolo'],[/henley/i,'tshirthenley'],[/raglan/i,'tshirtraglan'],[/v-?neck/i,'tshirtvneck'],[/jersey|sports? (t-shirt|top|tee)/i,'tshirtsports'],
+  [/tank|singlet/i,'tanktopcasual,tanktopsports'],[/cuban|bowling|hawaiian/i,'shirtcuban'],[/flannel|button|oxford|dress shirt|\bshirt\b(?!.*t-shirt)/i,'shirtcasual'],[/t-shirt|\btee\b|\btop\b/i,'tshirtcrewneck'],
+  [/beanie/i,'hatbeanie'],[/bucket hat/i,'hatbucket'],[/cowboy/i,'hatcowboy'],[/fedora/i,'hatfedora'],[/visor/i,'hatvisor'],[/\bcap\b|snapback|trucker hat/i,'hatcapcasual'],
+  [/swim|trunks/i,'shortsswim'],[/board ?shorts/i,'shortsboard'],[/cargo shorts/i,'shortscargo'],[/jean shorts|denim shorts/i,'shortsjeans'],[/shorts/i,'shortssports,shortschinos'],
+  [/jeans/i,'pantsjeans'],[/jogger|sweatpants|track ?pants/i,'pantstrack'],[/cargo/i,'pantscargo'],[/chino|trousers|pants|slacks/i,'pantschinos,pantsdress'],
+  [/sneaker|trainer|high tops|low tops|runners/i,'shoessneakers'],[/flip ?flops|slides/i,'shoesflipflops'],[/loafer/i,'shoesloafers'],[/boots/i,'bootswork,bootschelsea']];
+function cat3d(){const o=WITEMS&&WITEMS.find(x=>x.h===$('previewOn').value);
+  const tries=(o?[o.name]:[]).concat(target?names(target).map(n=>n.split(' · ')[0]):[]);
+  for(const nm of tries){const m=CAT3D.find(([re])=>re.test(nm));if(m)return m[1]}return 'tshirtcrewneck'}
+window.leonidaPreview=()=>{let e=composeEncoded(1024,1024);if(isMask())e=maskPreview(e);return {canvas:e,fabric:$('shirtCol').value}};
+let v3cat='',v3t=0;function push3d(){if(!$('stageWrap').classList.contains('split'))return;clearTimeout(v3t);v3t=setTimeout(()=>{const w=$('f3d').contentWindow;if(w&&w.leonidaUpdate)try{w.leonidaUpdate()}catch(e){}},250)}
+let IM=null;fetch('/api/item_models').then(r=>r.json()).then(j=>IM=j).catch(()=>IM={});
+function open3d(){const o=WITEMS&&WITEMS.find(x=>x.h===$('previewOn').value);const ex=(IM&&o&&IM[o.h])||[];
+  const u='/viewer?cat='+encodeURIComponent(cat3d())+ex.map(([a,f])=>'&m='+encodeURIComponent(a+'|'+f)).join('')+(o&&o.fabric?'&fab='+encodeURIComponent(o.fabric):'')+(IM&&o&&(IM._approx||[]).includes(o.h)?'&approx=1':'');
+  if(u!==v3cat){v3cat=u;$('f3d').src=u}else push3d()}
+$('view3dBtn').onclick=()=>{const on=$('stageWrap').classList.toggle('split');$('view3dBtn').classList.toggle('on',on);if(on)open3d()};
+{const _render=render;render=function(...a){const r=_render.apply(this,a);push3d();return r}}
+{const _pick=pick;pick=async function(...a){const r=await _pick.apply(this,a);if($('stageWrap').classList.contains('split'))open3d();return r}}
+$('shirtCol').addEventListener('input',push3d);$('previewOn').addEventListener('change',()=>{if($('stageWrap').classList.contains('split'))open3d()});
+
+// ---------- mask print → the same garment's colour print (free colours) ----------
+function colourAlt(){if(!target||target.kind!=='mask')return null;const base=n=>n.split(' · ')[0];
+  const o=WITEMS&&WITEMS.find(x=>x.h===$('previewOn').value);const want=o?[o.name]:names(target).map(base);
+  for(const w of want){const r=CAT.find(c=>c.kind==='colour'&&names(c).some(n=>base(n)===w));if(r)return r}return null}
+function showAlt(){const r=colourAlt(),b=$('altBtn');if(!r){b.style.display='none';return}const n=names(r)[0]||r.key;
+  b.textContent='Switch to the colour print: '+n;b.title='Colour prints keep your logo\'s own colours, so Recolour works. Your layers come along.';b.style.display='';
+  b.onclick=async()=>{const ow=cv.width;kind='colour';document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.k==kind));$('q').value=r.key;drawGrid();
+    await pick(r);const k=cv.width/ow;if(k!==1)for(const L of layers){L.x*=k;L.y*=k;if(L.type==='shape'){L.w*=k;L.h*=k}else L.s*=k}
+    if(showBase&&layers.length)$('baseBtn').click();syncProps();render();changed()}}
+{const _p2=pick;pick=async function(...a){const r=await _p2.apply(this,a);showAlt();return r}}
+$('previewOn').addEventListener('change',showAlt);
+syncProps();loadCat();refresh();setInterval(refresh,3000);
+</script></body></html>
